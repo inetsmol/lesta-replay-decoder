@@ -1,0 +1,1151 @@
+{
+  "entity_types": {
+    "2": {
+      "exposed_properties": {
+        "0": {
+          "detail_level": "",
+          "flags": "OWN_CLIENT",
+          "name": "isObserverFPV",
+          "serialized_size": 1,
+          "source": "interfaces/AvatarObserver.def",
+          "wire_spec": {
+            "type": "BOOL"
+          }
+        },
+        "1": {
+          "detail_level": "",
+          "flags": "OWN_CLIENT",
+          "name": "numOfObservers",
+          "serialized_size": 1,
+          "source": "interfaces/AvatarObserver.def",
+          "wire_spec": {
+            "type": "UINT8"
+          }
+        },
+        "10": {
+          "detail_level": "",
+          "flags": "OWN_CLIENT",
+          "name": "remoteCamera",
+          "serialized_size": 22,
+          "source": "interfaces/AvatarObserver.def",
+          "wire_spec": {
+            "alias": "REMOTE_CAMERA_DATA",
+            "allow_none": false,
+            "properties": [
+              {
+                "name": "time",
+                "spec": {
+                  "type": "FLOAT64"
+                }
+              },
+              {
+                "name": "shotPoint",
+                "spec": {
+                  "type": "VECTOR3"
+                }
+              },
+              {
+                "name": "zoom",
+                "spec": {
+                  "type": "UINT8"
+                }
+              },
+              {
+                "name": "mode",
+                "spec": {
+                  "type": "UINT8"
+                }
+              }
+            ],
+            "type": "FIXED_DICT"
+          }
+        },
+        "11": {
+          "detail_level": "",
+          "flags": "ALL_CLIENTS",
+          "name": "ammoViews",
+          "serialized_size": 65535,
+          "source": "Avatar.def",
+          "wire_spec": {
+            "alias": "AVATAR_AMMO_VIEWS",
+            "allow_none": false,
+            "properties": [
+              {
+                "name": "vehTypeCompDescrs",
+                "spec": {
+                  "alias": "LIST_OF_COMP_DESCRS",
+                  "of": {
+                    "type": "INT32"
+                  },
+                  "type": "ARRAY"
+                }
+              },
+              {
+                "name": "compDescrs",
+                "spec": {
+                  "of": {
+                    "alias": "LIST_OF_COMP_DESCRS",
+                    "of": {
+                      "type": "INT32"
+                    },
+                    "type": "ARRAY"
+                  },
+                  "type": "ARRAY"
+                }
+              }
+            ],
+            "type": "FIXED_DICT"
+          }
+        },
+        "2": {
+          "detail_level": "",
+          "flags": "OWN_CLIENT",
+          "name": "team",
+          "serialized_size": 1,
+          "source": "Avatar.def",
+          "wire_spec": {
+            "type": "UINT8"
+          }
+        },
+        "3": {
+          "detail_level": "",
+          "flags": "OWN_CLIENT",
+          "name": "isObserverBothTeams",
+          "serialized_size": 1,
+          "source": "Avatar.def",
+          "wire_spec": {
+            "type": "BOOL"
+          }
+        },
+        "4": {
+          "detail_level": "",
+          "flags": "OWN_CLIENT",
+          "name": "observableTeamID",
+          "serialized_size": 1,
+          "source": "Avatar.def",
+          "wire_spec": {
+            "type": "UINT8"
+          }
+        },
+        "5": {
+          "detail_level": "",
+          "flags": "OWN_CLIENT",
+          "name": "isGunLocked",
+          "serialized_size": 1,
+          "source": "Avatar.def",
+          "wire_spec": {
+            "type": "BOOL"
+          }
+        },
+        "6": {
+          "detail_level": "",
+          "flags": "OWN_CLIENT",
+          "name": "ownVehicleGear",
+          "serialized_size": 1,
+          "source": "Avatar.def",
+          "wire_spec": {
+            "type": "UINT8"
+          }
+        },
+        "7": {
+          "detail_level": "",
+          "flags": "OWN_CLIENT",
+          "name": "customizationDisplayType",
+          "serialized_size": 1,
+          "source": "Avatar.def",
+          "wire_spec": {
+            "type": "UINT8"
+          }
+        },
+        "8": {
+          "detail_level": "",
+          "flags": "OWN_CLIENT",
+          "name": "playerVehicleID",
+          "serialized_size": 4,
+          "source": "Avatar.def",
+          "wire_spec": {
+            "type": "OBJECT_ID"
+          }
+        },
+        "9": {
+          "detail_level": "",
+          "flags": "OWN_CLIENT",
+          "name": "ownVehicleAuxPhysicsData",
+          "serialized_size": 8,
+          "source": "Avatar.def",
+          "wire_spec": {
+            "type": "UINT64"
+          }
+        }
+      },
+      "name": "avatar"
+    },
+    "6": {
+      "exposed_properties": {
+        "0": {
+          "detail_level": "",
+          "flags": "ALL_CLIENTS",
+          "name": "burnoutLevel",
+          "serialized_size": 1,
+          "source": "interfaces/Wheels.def",
+          "wire_spec": {
+            "type": "UINT8"
+          }
+        },
+        "1": {
+          "detail_level": "",
+          "flags": "ALL_CLIENTS",
+          "name": "isStrafing",
+          "serialized_size": 1,
+          "source": "Vehicle.def",
+          "wire_spec": {
+            "type": "BOOL"
+          }
+        },
+        "10": {
+          "detail_level": "",
+          "flags": "ALL_CLIENTS",
+          "name": "isBlockingCapture",
+          "serialized_size": 1,
+          "source": "Vehicle.def",
+          "wire_spec": {
+            "type": "BOOL"
+          }
+        },
+        "11": {
+          "detail_level": "MY_VEHICLE",
+          "flags": "ALL_CLIENTS",
+          "name": "isMyVehicle",
+          "serialized_size": 1,
+          "source": "Vehicle.def",
+          "wire_spec": {
+            "type": "BOOL"
+          }
+        },
+        "12": {
+          "detail_level": "MY_VEHICLE",
+          "flags": "ALL_CLIENTS",
+          "name": "enableExternalRespawn",
+          "serialized_size": 1,
+          "source": "Vehicle.def",
+          "wire_spec": {
+            "type": "BOOL"
+          }
+        },
+        "13": {
+          "detail_level": "",
+          "flags": "ALL_CLIENTS",
+          "name": "botDisplayStatus",
+          "serialized_size": 1,
+          "source": "Vehicle.def",
+          "wire_spec": {
+            "type": "UINT8"
+          }
+        },
+        "14": {
+          "detail_level": "",
+          "flags": "ALL_CLIENTS",
+          "name": "gunAnglesPacked",
+          "serialized_size": 2,
+          "source": "Vehicle.def",
+          "wire_spec": {
+            "type": "UINT16"
+          }
+        },
+        "15": {
+          "detail_level": "",
+          "flags": "ALL_CLIENTS",
+          "name": "health",
+          "serialized_size": 2,
+          "source": "Vehicle.def",
+          "wire_spec": {
+            "type": "INT16"
+          }
+        },
+        "16": {
+          "detail_level": "",
+          "flags": "ALL_CLIENTS",
+          "name": "engineMode",
+          "serialized_size": 2,
+          "source": "Vehicle.def",
+          "wire_spec": {
+            "of": {
+              "type": "UINT8"
+            },
+            "size": 2,
+            "type": "TUPLE"
+          }
+        },
+        "17": {
+          "detail_level": "",
+          "flags": "ALL_CLIENTS",
+          "name": "avatarID",
+          "serialized_size": 4,
+          "source": "Vehicle.def",
+          "wire_spec": {
+            "type": "OBJECT_ID"
+          }
+        },
+        "18": {
+          "detail_level": "",
+          "flags": "ALL_CLIENTS",
+          "name": "masterVehID",
+          "serialized_size": 4,
+          "source": "Vehicle.def",
+          "wire_spec": {
+            "type": "UINT32"
+          }
+        },
+        "19": {
+          "detail_level": "",
+          "flags": "OWN_CLIENT",
+          "name": "arenaTypeID",
+          "serialized_size": 4,
+          "source": "Vehicle.def",
+          "wire_spec": {
+            "type": "INT32"
+          }
+        },
+        "2": {
+          "detail_level": "",
+          "flags": "ALL_CLIENTS",
+          "name": "isHidden",
+          "serialized_size": 1,
+          "source": "Vehicle.def",
+          "wire_spec": {
+            "type": "BOOL"
+          }
+        },
+        "20": {
+          "detail_level": "",
+          "flags": "ALL_CLIENTS",
+          "name": "debuff",
+          "serialized_size": 4,
+          "source": "Vehicle.def",
+          "wire_spec": {
+            "type": "INT32"
+          }
+        },
+        "21": {
+          "detail_level": "MY_VEHICLE",
+          "flags": "ALL_CLIENTS",
+          "name": "quickShellChangerFactor",
+          "serialized_size": 4,
+          "source": "Vehicle.def",
+          "wire_spec": {
+            "type": "FLOAT"
+          }
+        },
+        "22": {
+          "detail_level": "MY_VEHICLE",
+          "flags": "ALL_CLIENTS",
+          "name": "onRespawnReloadTimeFactor",
+          "serialized_size": 4,
+          "source": "Vehicle.def",
+          "wire_spec": {
+            "type": "FLOAT"
+          }
+        },
+        "23": {
+          "detail_level": "",
+          "flags": "ALL_CLIENTS",
+          "name": "thermalVisionFinishTime",
+          "serialized_size": 4,
+          "source": "Vehicle.def",
+          "wire_spec": {
+            "type": "FLOAT"
+          }
+        },
+        "24": {
+          "detail_level": "",
+          "flags": "ALL_CLIENTS",
+          "name": "selectedComp7Skill",
+          "serialized_size": 4,
+          "source": "Vehicle.def",
+          "wire_spec": {
+            "type": "INT32"
+          }
+        },
+        "25": {
+          "detail_level": "",
+          "flags": "ALL_CLIENTS",
+          "name": "wheelsState",
+          "serialized_size": 8,
+          "source": "interfaces/Wheels.def",
+          "wire_spec": {
+            "type": "UINT64"
+          }
+        },
+        "26": {
+          "detail_level": "",
+          "flags": "OWN_CLIENT",
+          "name": "arenaUniqueID",
+          "serialized_size": 8,
+          "source": "Vehicle.def",
+          "wire_spec": {
+            "type": "UINT64"
+          }
+        },
+        "27": {
+          "detail_level": "",
+          "flags": "ALL_CLIENTS",
+          "name": "stunInfo",
+          "serialized_size": 9,
+          "source": "Vehicle.def",
+          "wire_spec": {
+            "alias": "STUN_INFO",
+            "allow_none": false,
+            "properties": [
+              {
+                "name": "stunFinishTime",
+                "spec": {
+                  "type": "FLOAT64"
+                }
+              },
+              {
+                "name": "stunType",
+                "spec": {
+                  "type": "UINT8"
+                }
+              }
+            ],
+            "type": "FIXED_DICT"
+          }
+        },
+        "28": {
+          "detail_level": "",
+          "flags": "OWN_CLIENT",
+          "name": "remoteCamera",
+          "serialized_size": 22,
+          "source": "interfaces/VehicleObserver.def",
+          "wire_spec": {
+            "alias": "REMOTE_CAMERA_DATA",
+            "allow_none": false,
+            "properties": [
+              {
+                "name": "time",
+                "spec": {
+                  "type": "FLOAT64"
+                }
+              },
+              {
+                "name": "shotPoint",
+                "spec": {
+                  "type": "VECTOR3"
+                }
+              },
+              {
+                "name": "zoom",
+                "spec": {
+                  "type": "UINT8"
+                }
+              },
+              {
+                "name": "mode",
+                "spec": {
+                  "type": "UINT8"
+                }
+              }
+            ],
+            "type": "FIXED_DICT"
+          }
+        },
+        "29": {
+          "detail_level": "",
+          "flags": "ALL_CLIENTS",
+          "name": "steeringAngles",
+          "serialized_size": 65535,
+          "source": "interfaces/Wheels.def",
+          "wire_spec": {
+            "of": {
+              "type": "UINT8"
+            },
+            "type": "TUPLE"
+          }
+        },
+        "3": {
+          "detail_level": "",
+          "flags": "ALL_CLIENTS",
+          "name": "physicsMode",
+          "serialized_size": 1,
+          "source": "Vehicle.def",
+          "wire_spec": {
+            "type": "UINT8"
+          }
+        },
+        "30": {
+          "detail_level": "FAR",
+          "flags": "ALL_CLIENTS",
+          "name": "wheelsScroll",
+          "serialized_size": 65535,
+          "source": "interfaces/Wheels.def",
+          "wire_spec": {
+            "of": {
+              "type": "UINT8"
+            },
+            "type": "TUPLE"
+          }
+        },
+        "31": {
+          "detail_level": "MY_VEHICLE",
+          "flags": "ALL_CLIENTS",
+          "name": "perkEffects",
+          "serialized_size": 65535,
+          "source": "interfaces/Perks_Vehicle.def",
+          "wire_spec": {
+            "allow_none": false,
+            "properties": [
+              {
+                "name": "equipment",
+                "spec": {
+                  "of": {
+                    "type": "STRING"
+                  },
+                  "type": "ARRAY"
+                }
+              }
+            ],
+            "type": "FIXED_DICT"
+          }
+        },
+        "32": {
+          "detail_level": "MY_VEHICLE",
+          "flags": "ALL_CLIENTS",
+          "name": "perks",
+          "serialized_size": 65535,
+          "source": "interfaces/Perks_Vehicle.def",
+          "wire_spec": {
+            "of": {
+              "alias": "PERK_INFO_HUD",
+              "allow_none": true,
+              "properties": [
+                {
+                  "name": "perkID",
+                  "spec": {
+                    "type": "OBJECT_ID"
+                  }
+                },
+                {
+                  "name": "state",
+                  "spec": {
+                    "type": "UINT8"
+                  }
+                },
+                {
+                  "name": "coolDown",
+                  "spec": {
+                    "type": "FLOAT32"
+                  }
+                },
+                {
+                  "name": "lifeTime",
+                  "spec": {
+                    "type": "FLOAT64"
+                  }
+                }
+              ],
+              "type": "FIXED_DICT"
+            },
+            "type": "ARRAY"
+          }
+        },
+        "33": {
+          "detail_level": "MY_VEHICLE",
+          "flags": "ALL_CLIENTS",
+          "name": "perksRibbonNotify",
+          "serialized_size": 65535,
+          "source": "interfaces/Perks_Vehicle.def",
+          "wire_spec": {
+            "of": {
+              "alias": "PERK_INFO_RIBBON",
+              "allow_none": true,
+              "properties": [
+                {
+                  "name": "perkID",
+                  "spec": {
+                    "type": "OBJECT_ID"
+                  }
+                },
+                {
+                  "name": "endTime",
+                  "spec": {
+                    "type": "FLOAT64"
+                  }
+                }
+              ],
+              "type": "FIXED_DICT"
+            },
+            "type": "ARRAY"
+          }
+        },
+        "34": {
+          "detail_level": "",
+          "flags": "ALL_CLIENTS",
+          "name": "postmortemViewPointName",
+          "serialized_size": 65535,
+          "source": "Vehicle.def",
+          "wire_spec": {
+            "type": "STRING"
+          }
+        },
+        "35": {
+          "detail_level": "",
+          "flags": "ALL_CLIENTS",
+          "name": "publicInfo",
+          "serialized_size": 65535,
+          "source": "Vehicle.def",
+          "wire_spec": {
+            "alias": "PUBLIC_VEHICLE_INFO",
+            "allow_none": false,
+            "properties": [
+              {
+                "name": "name",
+                "spec": {
+                  "type": "STRING"
+                }
+              },
+              {
+                "name": "compDescr",
+                "spec": {
+                  "type": "STRING"
+                }
+              },
+              {
+                "name": "outfit",
+                "spec": {
+                  "type": "STRING"
+                }
+              },
+              {
+                "name": "index",
+                "spec": {
+                  "type": "UINT8"
+                }
+              },
+              {
+                "name": "team",
+                "spec": {
+                  "type": "UINT8"
+                }
+              },
+              {
+                "name": "prebattleID",
+                "spec": {
+                  "type": "OBJECT_ID"
+                }
+              },
+              {
+                "name": "marksOnGun",
+                "spec": {
+                  "type": "UINT8"
+                }
+              },
+              {
+                "name": "crewGroups",
+                "spec": {
+                  "of": {
+                    "type": "UINT32"
+                  },
+                  "type": "ARRAY"
+                }
+              },
+              {
+                "name": "commanderSkinID",
+                "spec": {
+                  "type": "UINT16"
+                }
+              },
+              {
+                "name": "maxHealth",
+                "spec": {
+                  "type": "UINT16"
+                }
+              }
+            ],
+            "type": "FIXED_DICT"
+          }
+        },
+        "36": {
+          "detail_level": "",
+          "flags": "ALL_CLIENTS",
+          "name": "damageStickers",
+          "serialized_size": 65535,
+          "source": "Vehicle.def",
+          "wire_spec": {
+            "of": {
+              "type": "UINT64"
+            },
+            "type": "ARRAY"
+          }
+        },
+        "37": {
+          "detail_level": "",
+          "flags": "ALL_CLIENTS",
+          "name": "publicStateModifiers",
+          "serialized_size": 65535,
+          "source": "Vehicle.def",
+          "wire_spec": {
+            "of": {
+              "alias": "EXTRA_ID",
+              "type": "UINT8"
+            },
+            "type": "ARRAY"
+          }
+        },
+        "38": {
+          "detail_level": "MY_VEHICLE",
+          "flags": "ALL_CLIENTS",
+          "name": "crewCompactDescrs",
+          "serialized_size": 65535,
+          "source": "Vehicle.def",
+          "wire_spec": {
+            "of": {
+              "type": "STRING"
+            },
+            "type": "TUPLE"
+          }
+        },
+        "39": {
+          "detail_level": "MY_VEHICLE",
+          "flags": "ALL_CLIENTS",
+          "name": "enhancements",
+          "serialized_size": 65535,
+          "source": "Vehicle.def",
+          "wire_spec": {
+            "type": "PYTHON"
+          }
+        },
+        "4": {
+          "detail_level": "",
+          "flags": "ALL_CLIENTS",
+          "name": "siegeState",
+          "serialized_size": 1,
+          "source": "Vehicle.def",
+          "wire_spec": {
+            "type": "UINT8"
+          }
+        },
+        "40": {
+          "detail_level": "MY_VEHICLE",
+          "flags": "ALL_CLIENTS",
+          "name": "setups",
+          "serialized_size": 65535,
+          "source": "Vehicle.def",
+          "wire_spec": {
+            "type": "PYTHON"
+          }
+        },
+        "41": {
+          "detail_level": "MY_VEHICLE",
+          "flags": "ALL_CLIENTS",
+          "name": "setupsIndexes",
+          "serialized_size": 65535,
+          "source": "Vehicle.def",
+          "wire_spec": {
+            "type": "PYTHON"
+          }
+        },
+        "42": {
+          "detail_level": "MY_VEHICLE",
+          "flags": "ALL_CLIENTS",
+          "name": "vehPerks",
+          "serialized_size": 65535,
+          "source": "Vehicle.def",
+          "wire_spec": {
+            "type": "PYTHON"
+          }
+        },
+        "43": {
+          "detail_level": "MY_VEHICLE",
+          "flags": "ALL_CLIENTS",
+          "name": "vehPostProgression",
+          "serialized_size": 65535,
+          "source": "Vehicle.def",
+          "wire_spec": {
+            "of": {
+              "type": "INT32"
+            },
+            "type": "ARRAY"
+          }
+        },
+        "44": {
+          "detail_level": "MY_VEHICLE",
+          "flags": "ALL_CLIENTS",
+          "name": "disabledSwitches",
+          "serialized_size": 65535,
+          "source": "Vehicle.def",
+          "wire_spec": {
+            "of": {
+              "type": "INT32"
+            },
+            "type": "ARRAY"
+          }
+        },
+        "45": {
+          "detail_level": "",
+          "flags": "ALL_CLIENTS",
+          "name": "inspiringEffect",
+          "serialized_size": 65535,
+          "source": "Vehicle.def",
+          "wire_spec": {
+            "alias": "BUFF_EFFECT",
+            "allow_none": true,
+            "properties": [
+              {
+                "name": "radius",
+                "spec": {
+                  "type": "FLOAT32"
+                }
+              },
+              {
+                "name": "startTime",
+                "spec": {
+                  "type": "FLOAT64"
+                }
+              },
+              {
+                "name": "endTime",
+                "spec": {
+                  "type": "FLOAT64"
+                }
+              },
+              {
+                "name": "inactivationDelay",
+                "spec": {
+                  "type": "FLOAT32"
+                }
+              }
+            ],
+            "type": "FIXED_DICT"
+          }
+        },
+        "46": {
+          "detail_level": "",
+          "flags": "ALL_CLIENTS",
+          "name": "healingEffect",
+          "serialized_size": 65535,
+          "source": "Vehicle.def",
+          "wire_spec": {
+            "alias": "BUFF_EFFECT",
+            "allow_none": true,
+            "properties": [
+              {
+                "name": "radius",
+                "spec": {
+                  "type": "FLOAT32"
+                }
+              },
+              {
+                "name": "startTime",
+                "spec": {
+                  "type": "FLOAT64"
+                }
+              },
+              {
+                "name": "endTime",
+                "spec": {
+                  "type": "FLOAT64"
+                }
+              },
+              {
+                "name": "inactivationDelay",
+                "spec": {
+                  "type": "FLOAT32"
+                }
+              }
+            ],
+            "type": "FIXED_DICT"
+          }
+        },
+        "47": {
+          "detail_level": "",
+          "flags": "ALL_CLIENTS",
+          "name": "dotEffect",
+          "serialized_size": 65535,
+          "source": "Vehicle.def",
+          "wire_spec": {
+            "alias": "DOT_EFFECT",
+            "allow_none": true,
+            "properties": [
+              {
+                "name": "endTime",
+                "spec": {
+                  "type": "FLOAT64"
+                }
+              },
+              {
+                "name": "period",
+                "spec": {
+                  "type": "FLOAT32"
+                }
+              },
+              {
+                "name": "groupId",
+                "spec": {
+                  "type": "UINT8"
+                }
+              },
+              {
+                "name": "attackReasonID",
+                "spec": {
+                  "type": "UINT8"
+                }
+              }
+            ],
+            "type": "FIXED_DICT"
+          }
+        },
+        "48": {
+          "detail_level": "",
+          "flags": "ALL_CLIENTS",
+          "name": "inspired",
+          "serialized_size": 65535,
+          "source": "Vehicle.def",
+          "wire_spec": {
+            "alias": "INSPIRED_EFFECT",
+            "allow_none": true,
+            "properties": [
+              {
+                "name": "primary",
+                "spec": {
+                  "type": "BOOL"
+                }
+              },
+              {
+                "name": "startTime",
+                "spec": {
+                  "type": "FLOAT64"
+                }
+              },
+              {
+                "name": "endTime",
+                "spec": {
+                  "type": "FLOAT64"
+                }
+              },
+              {
+                "name": "inactivationStartTime",
+                "spec": {
+                  "type": "FLOAT64"
+                }
+              },
+              {
+                "name": "inactivationEndTime",
+                "spec": {
+                  "type": "FLOAT64"
+                }
+              },
+              {
+                "name": "inactivationSource",
+                "spec": {
+                  "type": "BOOL"
+                }
+              },
+              {
+                "name": "equipmentID",
+                "spec": {
+                  "type": "UINT16"
+                }
+              }
+            ],
+            "type": "FIXED_DICT"
+          }
+        },
+        "49": {
+          "detail_level": "",
+          "flags": "ALL_CLIENTS",
+          "name": "healing",
+          "serialized_size": 65535,
+          "source": "Vehicle.def",
+          "wire_spec": {
+            "alias": "BUFF_EFFECT_INACTIVATION",
+            "allow_none": true,
+            "properties": [
+              {
+                "name": "senderKey",
+                "spec": {
+                  "type": "STRING"
+                }
+              },
+              {
+                "name": "startTime",
+                "spec": {
+                  "type": "FLOAT64"
+                }
+              },
+              {
+                "name": "endTime",
+                "spec": {
+                  "type": "FLOAT64"
+                }
+              },
+              {
+                "name": "inactivationStartTime",
+                "spec": {
+                  "type": "FLOAT64"
+                }
+              },
+              {
+                "name": "inactivationEndTime",
+                "spec": {
+                  "type": "FLOAT64"
+                }
+              }
+            ],
+            "type": "FIXED_DICT"
+          }
+        },
+        "5": {
+          "detail_level": "",
+          "flags": "ALL_CLIENTS",
+          "name": "isCrewActive",
+          "serialized_size": 1,
+          "source": "Vehicle.def",
+          "wire_spec": {
+            "type": "BOOL"
+          }
+        },
+        "50": {
+          "detail_level": "",
+          "flags": "ALL_CLIENTS",
+          "name": "healOverTime",
+          "serialized_size": 65535,
+          "source": "Vehicle.def",
+          "wire_spec": {
+            "alias": "HOT_EFFECT",
+            "allow_none": true,
+            "properties": [
+              {
+                "name": "senderKey",
+                "spec": {
+                  "type": "STRING"
+                }
+              },
+              {
+                "name": "startTime",
+                "spec": {
+                  "type": "FLOAT64"
+                }
+              },
+              {
+                "name": "endTime",
+                "spec": {
+                  "type": "FLOAT64"
+                }
+              },
+              {
+                "name": "inactivationStartTime",
+                "spec": {
+                  "type": "FLOAT64"
+                }
+              },
+              {
+                "name": "inactivationEndTime",
+                "spec": {
+                  "type": "FLOAT64"
+                }
+              },
+              {
+                "name": "isInfluenceZone",
+                "spec": {
+                  "type": "BOOL"
+                }
+              }
+            ],
+            "type": "FIXED_DICT"
+          }
+        },
+        "51": {
+          "detail_level": "MY_VEHICLE",
+          "flags": "ALL_CLIENTS",
+          "name": "ownVehiclePosition",
+          "serialized_size": 65535,
+          "source": "Vehicle.def",
+          "wire_spec": {
+            "alias": "OWN_VEHICLE_POSITION",
+            "allow_none": true,
+            "properties": [
+              {
+                "name": "position",
+                "spec": {
+                  "type": "VECTOR3"
+                }
+              },
+              {
+                "name": "direction",
+                "spec": {
+                  "type": "VECTOR3"
+                }
+              },
+              {
+                "name": "speed",
+                "spec": {
+                  "type": "FLOAT32"
+                }
+              },
+              {
+                "name": "rotationSpeed",
+                "spec": {
+                  "type": "FLOAT32"
+                }
+              }
+            ],
+            "type": "FIXED_DICT"
+          }
+        },
+        "6": {
+          "detail_level": "MY_VEHICLE",
+          "flags": "ALL_CLIENTS",
+          "name": "sixthSenseState",
+          "serialized_size": 1,
+          "source": "Vehicle.def",
+          "wire_spec": {
+            "type": "BOOL"
+          }
+        },
+        "7": {
+          "detail_level": "MY_VEHICLE",
+          "flags": "ALL_CLIENTS",
+          "name": "customRoleSlotTypeId",
+          "serialized_size": 1,
+          "source": "Vehicle.def",
+          "wire_spec": {
+            "type": "UINT8"
+          }
+        },
+        "8": {
+          "detail_level": "",
+          "flags": "OWN_CLIENT",
+          "name": "arenaBonusType",
+          "serialized_size": 1,
+          "source": "Vehicle.def",
+          "wire_spec": {
+            "type": "UINT8"
+          }
+        },
+        "9": {
+          "detail_level": "",
+          "flags": "ALL_CLIENTS",
+          "name": "isSpeedCapturing",
+          "serialized_size": 1,
+          "source": "Vehicle.def",
+          "wire_spec": {
+            "type": "BOOL"
+          }
+        }
+      },
+      "name": "vehicle"
+    }
+  },
+  "game_version": "1.47.0.0",
+  "schema_version": 2,
+  "source": {
+    "flags": [
+      "ALL_CLIENTS",
+      "OWN_CLIENT"
+    ],
+    "index_namespace": "client_exposed_property",
+    "kind": "lesta_entity_defs_generated"
+  },
+  "status": "exposed_property_indexes"
+}

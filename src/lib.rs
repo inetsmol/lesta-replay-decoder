@@ -2377,3 +2377,66 @@ mod tests {
         );
     }
 }
+
+pub mod binary;
+mod methods;
+mod network;
+mod pickle;
+mod registry;
+mod state;
+mod wire;
+
+pub fn analyze_replay(
+    input: &[u8],
+    limits: &DecodeLimits,
+) -> Result<Vec<u8>, Box<dyn std::error::Error>> {
+    if input.len() > limits.max_input_bytes {
+        return Err("input too large".into());
+    }
+    binary::analysis_json(
+        &input[split_replay_container(input)?.binary_offset..],
+        limits,
+        true,
+    )
+}
+const SCHEMAS: &[(&str, [&str; 3])] = include!(concat!(env!("OUT_DIR"), "/schemas.rs"));
+
+fn resolve(data: &mut Value) -> Result<(), Box<dyn std::error::Error>> {
+    let mut schemas = [Value::Null, Value::Null, Value::Null];
+    if let Some((version, files)) = SCHEMAS
+        .iter()
+        .find(|(v, _)| data["protocol_context"]["game_version"] == *v)
+    {
+        for (schema, file) in schemas.iter_mut().zip(files) {
+            *schema = serde_json::from_str(file)?;
+            if schema["game_version"] != *version
+                || schema["source"]["kind"] != "lesta_entity_defs_generated"
+            {
+                return Err("invalid embedded protocol schema".into());
+            }
+        }
+    }
+    let [methods, props, components] = schemas;
+    methods::relationships(data);
+    if let Some((ty, p)) = props["entity_types"]
+        .as_object()
+        .and_then(|m| m.iter().find(|(_, v)| v["name"] == "vehicle"))
+    {
+        state::apply(data, ty, &p["exposed_properties"]);
+    }
+    methods::apply(data, &methods);
+    network::enrich(data, &components);
+    Ok(())
+}
+
+#[test]
+fn exact_protocol_versions() {
+    for (version, _) in SCHEMAS.iter().chain(std::iter::once(&("0.0.0.0", [""; 3]))) {
+        let mut data = json!({"protocol_context":{"game_version":version},"packets":[],"events":[],"diagnostics":{}});
+        resolve(&mut data).unwrap();
+        assert_eq!(
+            data["diagnostics"]["protocol_schema"]["loaded"],
+            *version != "0.0.0.0"
+        );
+    }
+}

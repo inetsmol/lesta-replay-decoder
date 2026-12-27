@@ -1,0 +1,2643 @@
+{
+  "entity_types": {
+    "2": {
+      "methods": {
+        "0": {
+          "args": [],
+          "name": "notifyCannotStartRecovering",
+          "serialized_size": 1,
+          "source": "interfaces/RecoveryMechanic_Avatar.def",
+          "wire_arg_specs": [],
+          "wire_args": []
+        },
+        "1": {
+          "args": [],
+          "name": "notifyCancelled",
+          "serialized_size": 1,
+          "source": "interfaces/RecoveryMechanic_Avatar.def",
+          "wire_arg_specs": [],
+          "wire_args": []
+        },
+        "10": {
+          "args": [
+            "INT16"
+          ],
+          "name": "onXPUpdated",
+          "serialized_size": 3,
+          "source": "interfaces/AvatarEpic.def",
+          "wire_arg_specs": [
+            {
+              "type": "INT16"
+            }
+          ],
+          "wire_args": [
+            "INT16"
+          ]
+        },
+        "11": {
+          "args": [
+            "OBJECT_ID"
+          ],
+          "name": "explodeVehicleBeforeRespawn",
+          "serialized_size": 5,
+          "source": "interfaces/RespawnController_Avatar.def",
+          "wire_arg_specs": [
+            {
+              "type": "OBJECT_ID"
+            }
+          ],
+          "wire_args": [
+            "OBJECT_ID"
+          ]
+        },
+        "12": {
+          "args": [
+            "OBJECT_ID"
+          ],
+          "name": "removeVehicle",
+          "serialized_size": 5,
+          "source": "interfaces/VehicleRemovalController_Avatar.def",
+          "wire_arg_specs": [
+            {
+              "type": "OBJECT_ID"
+            }
+          ],
+          "wire_args": [
+            "OBJECT_ID"
+          ]
+        },
+        "13": {
+          "args": [
+            "OBJECT_ID"
+          ],
+          "name": "updateTargetVehicleID",
+          "serialized_size": 5,
+          "source": "Avatar.def",
+          "wire_arg_specs": [
+            {
+              "type": "OBJECT_ID"
+            }
+          ],
+          "wire_args": [
+            "OBJECT_ID"
+          ]
+        },
+        "14": {
+          "args": [
+            "UINT8",
+            "OBJECT_ID"
+          ],
+          "name": "onDestructibleDestroyed",
+          "serialized_size": 6,
+          "source": "interfaces/AvatarEpic.def",
+          "wire_arg_specs": [
+            {
+              "type": "UINT8"
+            },
+            {
+              "type": "OBJECT_ID"
+            }
+          ],
+          "wire_args": [
+            "UINT8",
+            "OBJECT_ID"
+          ]
+        },
+        "15": {
+          "args": [
+            "UINT8",
+            "UINT32"
+          ],
+          "name": "updateResourceAmount",
+          "serialized_size": 6,
+          "source": "Avatar.def",
+          "wire_arg_specs": [
+            {
+              "type": "UINT8"
+            },
+            {
+              "type": "UINT32"
+            }
+          ],
+          "wire_args": [
+            "UINT8",
+            "UINT32"
+          ]
+        },
+        "16": {
+          "args": [
+            "OBJECT_ID",
+            "BOOL"
+          ],
+          "name": "updateVehicleQuickShellChanger",
+          "serialized_size": 6,
+          "source": "Avatar.def",
+          "wire_arg_specs": [
+            {
+              "type": "OBJECT_ID"
+            },
+            {
+              "type": "BOOL"
+            }
+          ],
+          "wire_args": [
+            "OBJECT_ID",
+            "BOOL"
+          ]
+        },
+        "17": {
+          "args": [
+            "UINT8",
+            "UINT8",
+            "FLOAT32"
+          ],
+          "name": "onSectorBaseAction",
+          "serialized_size": 7,
+          "source": "interfaces/AvatarEpic.def",
+          "wire_arg_specs": [
+            {
+              "type": "UINT8"
+            },
+            {
+              "type": "UINT8"
+            },
+            {
+              "type": "FLOAT32"
+            }
+          ],
+          "wire_args": [
+            "UINT8",
+            "UINT8",
+            "FLOAT32"
+          ]
+        },
+        "18": {
+          "args": [
+            "UINT8",
+            "UINT8",
+            "FLOAT32"
+          ],
+          "name": "onRepairPointAction",
+          "serialized_size": 7,
+          "source": "Avatar.def",
+          "wire_arg_specs": [
+            {
+              "type": "UINT8"
+            },
+            {
+              "type": "UINT8"
+            },
+            {
+              "type": "FLOAT32"
+            }
+          ],
+          "wire_args": [
+            "UINT8",
+            "UINT8",
+            "FLOAT32"
+          ]
+        },
+        "19": {
+          "args": [
+            "OBJECT_ID",
+            "INT16",
+            "INT8",
+            "BOOL",
+            "BOOL"
+          ],
+          "name": "updateVehicleHealth",
+          "serialized_size": 10,
+          "source": "Avatar.def",
+          "wire_arg_specs": [
+            {
+              "type": "OBJECT_ID"
+            },
+            {
+              "type": "INT16"
+            },
+            {
+              "type": "INT8"
+            },
+            {
+              "type": "BOOL"
+            },
+            {
+              "type": "BOOL"
+            }
+          ],
+          "wire_args": [
+            "OBJECT_ID",
+            "INT16",
+            "INT8",
+            "BOOL",
+            "BOOL"
+          ]
+        },
+        "2": {
+          "args": [
+            "UINT8"
+          ],
+          "name": "updatePlayerLives",
+          "serialized_size": 2,
+          "source": "interfaces/RespawnController_Avatar.def",
+          "wire_arg_specs": [
+            {
+              "type": "UINT8"
+            }
+          ],
+          "wire_args": [
+            "UINT8"
+          ]
+        },
+        "20": {
+          "args": [
+            "OBJECT_ID",
+            "UINT8",
+            "INT32"
+          ],
+          "name": "updateVehicleSetting",
+          "serialized_size": 10,
+          "source": "Avatar.def",
+          "wire_arg_specs": [
+            {
+              "type": "OBJECT_ID"
+            },
+            {
+              "type": "UINT8"
+            },
+            {
+              "type": "INT32"
+            }
+          ],
+          "wire_args": [
+            "OBJECT_ID",
+            "UINT8",
+            "INT32"
+          ]
+        },
+        "21": {
+          "args": [
+            "OBJECT_ID",
+            "INT16",
+            "OBJECT_ID",
+            "UINT8"
+          ],
+          "name": "onVehicleHealthChanged",
+          "serialized_size": 12,
+          "source": "interfaces/VehicleHealthBroadcastListenerComponent_Avatar.def",
+          "wire_arg_specs": [
+            {
+              "type": "OBJECT_ID"
+            },
+            {
+              "type": "INT16"
+            },
+            {
+              "type": "OBJECT_ID"
+            },
+            {
+              "type": "UINT8"
+            }
+          ],
+          "wire_args": [
+            "OBJECT_ID",
+            "INT16",
+            "OBJECT_ID",
+            "UINT8"
+          ]
+        },
+        "22": {
+          "args": [
+            "OBJECT_ID",
+            "UINT8",
+            "FLOAT32",
+            "UINT16"
+          ],
+          "name": "onStepRepairPointAction",
+          "serialized_size": 12,
+          "source": "interfaces/AvatarEpic.def",
+          "wire_arg_specs": [
+            {
+              "type": "OBJECT_ID"
+            },
+            {
+              "type": "UINT8"
+            },
+            {
+              "type": "FLOAT32"
+            },
+            {
+              "type": "UINT16"
+            }
+          ],
+          "wire_args": [
+            "OBJECT_ID",
+            "UINT8",
+            "FLOAT32",
+            "UINT16"
+          ]
+        },
+        "23": {
+          "args": [
+            "UINT8",
+            "UINT8",
+            "UINT8",
+            "BOOL",
+            "FLOAT32",
+            "FLOAT32"
+          ],
+          "name": "welcomeToSector",
+          "serialized_size": 13,
+          "source": "interfaces/AvatarEpic.def",
+          "wire_arg_specs": [
+            {
+              "type": "UINT8"
+            },
+            {
+              "type": "UINT8"
+            },
+            {
+              "type": "UINT8"
+            },
+            {
+              "type": "BOOL"
+            },
+            {
+              "type": "FLOAT32"
+            },
+            {
+              "type": "FLOAT32"
+            }
+          ],
+          "wire_args": [
+            "UINT8",
+            "UINT8",
+            "UINT8",
+            "BOOL",
+            "FLOAT32",
+            "FLOAT32"
+          ]
+        },
+        "24": {
+          "args": [
+            "VECTOR3"
+          ],
+          "name": "enemySPGHit",
+          "serialized_size": 13,
+          "source": "Avatar.def",
+          "wire_arg_specs": [
+            {
+              "type": "VECTOR3"
+            }
+          ],
+          "wire_args": [
+            "VECTOR3"
+          ]
+        },
+        "25": {
+          "args": [
+            "BOOL",
+            "INT32",
+            "INT32",
+            "FLOAT32"
+          ],
+          "name": "updateState",
+          "serialized_size": 14,
+          "source": "interfaces/RecoveryMechanic_Avatar.def",
+          "wire_arg_specs": [
+            {
+              "type": "BOOL"
+            },
+            {
+              "type": "INT32"
+            },
+            {
+              "type": "INT32"
+            },
+            {
+              "type": "FLOAT32"
+            }
+          ],
+          "wire_args": [
+            "BOOL",
+            "INT32",
+            "INT32",
+            "FLOAT32"
+          ]
+        },
+        "26": {
+          "args": [
+            "FLOAT",
+            "INT64",
+            "UINT8"
+          ],
+          "name": "onCrewRoleFactorAndRankUpdate",
+          "serialized_size": 14,
+          "source": "interfaces/AvatarEpic.def",
+          "wire_arg_specs": [
+            {
+              "type": "FLOAT"
+            },
+            {
+              "type": "INT64"
+            },
+            {
+              "type": "UINT8"
+            }
+          ],
+          "wire_args": [
+            "FLOAT",
+            "INT64",
+            "UINT8"
+          ]
+        },
+        "27": {
+          "args": [
+            "UINT16",
+            "VECTOR3"
+          ],
+          "name": "onCombatEquipmentShotLaunched",
+          "serialized_size": 15,
+          "source": "Avatar.def",
+          "wire_arg_specs": [
+            {
+              "type": "UINT16"
+            },
+            {
+              "type": "VECTOR3"
+            }
+          ],
+          "wire_args": [
+            "UINT16",
+            "VECTOR3"
+          ]
+        },
+        "28": {
+          "args": [
+            "OBJECT_ID",
+            "INT32",
+            "UINT16",
+            "UINT8",
+            "UINT8",
+            "INT16",
+            "INT16"
+          ],
+          "name": "updateVehicleAmmo",
+          "serialized_size": 17,
+          "source": "Avatar.def",
+          "wire_arg_specs": [
+            {
+              "type": "OBJECT_ID"
+            },
+            {
+              "type": "INT32"
+            },
+            {
+              "type": "UINT16"
+            },
+            {
+              "type": "UINT8"
+            },
+            {
+              "type": "UINT8"
+            },
+            {
+              "type": "INT16"
+            },
+            {
+              "type": "INT16"
+            }
+          ],
+          "wire_args": [
+            "OBJECT_ID",
+            "INT32",
+            "UINT16",
+            "UINT8",
+            "UINT8",
+            "INT16",
+            "INT16"
+          ]
+        },
+        "29": {
+          "args": [
+            "OBJECT_ID",
+            "VECTOR3"
+          ],
+          "name": "onSwitchViewpoint",
+          "serialized_size": 17,
+          "source": "Avatar.def",
+          "wire_arg_specs": [
+            {
+              "type": "OBJECT_ID"
+            },
+            {
+              "type": "VECTOR3"
+            }
+          ],
+          "wire_args": [
+            "OBJECT_ID",
+            "VECTOR3"
+          ]
+        },
+        "3": {
+          "args": [
+            "UINT8"
+          ],
+          "name": "enteringProtectionZone",
+          "serialized_size": 2,
+          "source": "interfaces/AvatarEpic.def",
+          "wire_arg_specs": [
+            {
+              "type": "UINT8"
+            }
+          ],
+          "wire_args": [
+            "UINT8"
+          ]
+        },
+        "30": {
+          "args": [
+            "SHOT_ID",
+            "VECTOR3"
+          ],
+          "name": "stopTracer",
+          "serialized_size": 17,
+          "source": "Avatar.def",
+          "wire_arg_specs": [
+            {
+              "alias": "SHOT_ID",
+              "type": "INT32"
+            },
+            {
+              "type": "VECTOR3"
+            }
+          ],
+          "wire_args": [
+            "INT32",
+            "VECTOR3"
+          ]
+        },
+        "31": {
+          "args": [
+            "VECTOR3",
+            "FLOAT32"
+          ],
+          "name": "onCollisionWithVehicle",
+          "serialized_size": 17,
+          "source": "Avatar.def",
+          "wire_arg_specs": [
+            {
+              "type": "VECTOR3"
+            },
+            {
+              "type": "FLOAT32"
+            }
+          ],
+          "wire_args": [
+            "VECTOR3",
+            "FLOAT32"
+          ]
+        },
+        "32": {
+          "args": [
+            "OBJECT_ID",
+            "VECTOR3",
+            "UINT8"
+          ],
+          "name": "onFrictionWithVehicle",
+          "serialized_size": 18,
+          "source": "Avatar.def",
+          "wire_arg_specs": [
+            {
+              "type": "OBJECT_ID"
+            },
+            {
+              "type": "VECTOR3"
+            },
+            {
+              "type": "UINT8"
+            }
+          ],
+          "wire_args": [
+            "OBJECT_ID",
+            "VECTOR3",
+            "UINT8"
+          ]
+        },
+        "33": {
+          "args": [
+            "FLOAT32",
+            "OBJECT_ID",
+            "UINT16",
+            "UINT32",
+            "BOOL",
+            "BOOL",
+            "OBJECT_ID",
+            "UINT8"
+          ],
+          "name": "showOwnVehicleHitDirection",
+          "serialized_size": 22,
+          "source": "Avatar.def",
+          "wire_arg_specs": [
+            {
+              "type": "FLOAT32"
+            },
+            {
+              "type": "OBJECT_ID"
+            },
+            {
+              "type": "UINT16"
+            },
+            {
+              "type": "UINT32"
+            },
+            {
+              "type": "BOOL"
+            },
+            {
+              "type": "BOOL"
+            },
+            {
+              "type": "OBJECT_ID"
+            },
+            {
+              "type": "UINT8"
+            }
+          ],
+          "wire_args": [
+            "FLOAT32",
+            "OBJECT_ID",
+            "UINT16",
+            "UINT32",
+            "BOOL",
+            "BOOL",
+            "OBJECT_ID",
+            "UINT8"
+          ]
+        },
+        "34": {
+          "args": [
+            "VECTOR3",
+            "VECTOR3"
+          ],
+          "name": "enemySPGShotSound",
+          "serialized_size": 25,
+          "source": "Avatar.def",
+          "wire_arg_specs": [
+            {
+              "type": "VECTOR3"
+            },
+            {
+              "type": "VECTOR3"
+            }
+          ],
+          "wire_args": [
+            "VECTOR3",
+            "VECTOR3"
+          ]
+        },
+        "35": {
+          "args": [
+            "UINT16",
+            "VECTOR3",
+            "VECTOR3",
+            "FLOAT64"
+          ],
+          "name": "showHittingArea",
+          "serialized_size": 35,
+          "source": "Avatar.def",
+          "wire_arg_specs": [
+            {
+              "type": "UINT16"
+            },
+            {
+              "type": "VECTOR3"
+            },
+            {
+              "type": "VECTOR3"
+            },
+            {
+              "type": "FLOAT64"
+            }
+          ],
+          "wire_args": [
+            "UINT16",
+            "VECTOR3",
+            "VECTOR3",
+            "FLOAT64"
+          ]
+        },
+        "36": {
+          "args": [
+            "UINT16",
+            "VECTOR3",
+            "VECTOR3",
+            "FLOAT64"
+          ],
+          "name": "showCarpetBombing",
+          "serialized_size": 35,
+          "source": "Avatar.def",
+          "wire_arg_specs": [
+            {
+              "type": "UINT16"
+            },
+            {
+              "type": "VECTOR3"
+            },
+            {
+              "type": "VECTOR3"
+            },
+            {
+              "type": "FLOAT64"
+            }
+          ],
+          "wire_args": [
+            "UINT16",
+            "VECTOR3",
+            "VECTOR3",
+            "FLOAT64"
+          ]
+        },
+        "37": {
+          "args": [
+            "FLOAT32",
+            "FLOAT32",
+            "FLOAT32",
+            "FLOAT32",
+            "FLOAT32",
+            "FLOAT32",
+            "FLOAT32",
+            "FLOAT32",
+            "FLOAT32",
+            "FLOAT32"
+          ],
+          "name": "updateTargetingInfo",
+          "serialized_size": 41,
+          "source": "Avatar.def",
+          "wire_arg_specs": [
+            {
+              "type": "FLOAT32"
+            },
+            {
+              "type": "FLOAT32"
+            },
+            {
+              "type": "FLOAT32"
+            },
+            {
+              "type": "FLOAT32"
+            },
+            {
+              "type": "FLOAT32"
+            },
+            {
+              "type": "FLOAT32"
+            },
+            {
+              "type": "FLOAT32"
+            },
+            {
+              "type": "FLOAT32"
+            },
+            {
+              "type": "FLOAT32"
+            },
+            {
+              "type": "FLOAT32"
+            }
+          ],
+          "wire_args": [
+            "FLOAT32",
+            "FLOAT32",
+            "FLOAT32",
+            "FLOAT32",
+            "FLOAT32",
+            "FLOAT32",
+            "FLOAT32",
+            "FLOAT32",
+            "FLOAT32",
+            "FLOAT32"
+          ]
+        },
+        "38": {
+          "args": [
+            "OBJECT_ID",
+            "SHOT_ID",
+            "BOOL",
+            "UINT8",
+            "VECTOR3",
+            "VECTOR3",
+            "VECTOR3",
+            "FLOAT32",
+            "UINT8"
+          ],
+          "name": "showTracer",
+          "serialized_size": 52,
+          "source": "Avatar.def",
+          "wire_arg_specs": [
+            {
+              "type": "OBJECT_ID"
+            },
+            {
+              "alias": "SHOT_ID",
+              "type": "INT32"
+            },
+            {
+              "type": "BOOL"
+            },
+            {
+              "type": "UINT8"
+            },
+            {
+              "type": "VECTOR3"
+            },
+            {
+              "type": "VECTOR3"
+            },
+            {
+              "type": "VECTOR3"
+            },
+            {
+              "type": "FLOAT32"
+            },
+            {
+              "type": "UINT8"
+            }
+          ],
+          "wire_args": [
+            "OBJECT_ID",
+            "INT32",
+            "BOOL",
+            "UINT8",
+            "VECTOR3",
+            "VECTOR3",
+            "VECTOR3",
+            "FLOAT32",
+            "UINT8"
+          ]
+        },
+        "39": {
+          "args": [
+            "CHAT_ACTION_DATA"
+          ],
+          "name": "onChatAction",
+          "serialized_size": 65536,
+          "source": "interfaces/Chat.def",
+          "wire_arg_specs": [
+            {
+              "alias": "CHAT_ACTION_DATA",
+              "allow_none": false,
+              "properties": [
+                {
+                  "name": "requestID",
+                  "spec": {
+                    "type": "INT64"
+                  }
+                },
+                {
+                  "name": "action",
+                  "spec": {
+                    "type": "UINT8"
+                  }
+                },
+                {
+                  "name": "actionResponse",
+                  "spec": {
+                    "type": "UINT8"
+                  }
+                },
+                {
+                  "name": "time",
+                  "spec": {
+                    "type": "FLOAT64"
+                  }
+                },
+                {
+                  "name": "sentTime",
+                  "spec": {
+                    "type": "FLOAT64"
+                  }
+                },
+                {
+                  "name": "channel",
+                  "spec": {
+                    "type": "OBJECT_ID"
+                  }
+                },
+                {
+                  "name": "originator",
+                  "spec": {
+                    "type": "DB_ID"
+                  }
+                },
+                {
+                  "name": "originatorNickName",
+                  "spec": {
+                    "type": "STRING"
+                  }
+                },
+                {
+                  "name": "group",
+                  "spec": {
+                    "type": "UINT8"
+                  }
+                },
+                {
+                  "name": "data",
+                  "spec": {
+                    "type": "PYTHON"
+                  }
+                },
+                {
+                  "name": "flags",
+                  "spec": {
+                    "type": "UINT8"
+                  }
+                }
+              ],
+              "type": "FIXED_DICT"
+            }
+          ],
+          "wire_args": [
+            "FIXED_DICT"
+          ]
+        },
+        "4": {
+          "args": [
+            "UINT8"
+          ],
+          "name": "leavingProtectionZone",
+          "serialized_size": 2,
+          "source": "interfaces/AvatarEpic.def",
+          "wire_arg_specs": [
+            {
+              "type": "UINT8"
+            }
+          ],
+          "wire_args": [
+            "UINT8"
+          ]
+        },
+        "40": {
+          "args": [
+            "INT16",
+            "UINT16",
+            "GENERIC_MESSENGER_ARGS_chat2"
+          ],
+          "name": "messenger_onActionByServer_chat2",
+          "serialized_size": 65536,
+          "source": "interfaces/PlayerMessenger_chat2.def",
+          "wire_arg_specs": [
+            {
+              "type": "INT16"
+            },
+            {
+              "type": "UINT16"
+            },
+            {
+              "alias": "GENERIC_MESSENGER_ARGS_chat2",
+              "allow_none": false,
+              "properties": [
+                {
+                  "name": "int32Arg1",
+                  "spec": {
+                    "type": "INT32"
+                  }
+                },
+                {
+                  "name": "int64Arg1",
+                  "spec": {
+                    "type": "INT64"
+                  }
+                },
+                {
+                  "name": "floatArg1",
+                  "spec": {
+                    "type": "FLOAT64"
+                  }
+                },
+                {
+                  "name": "strArg1",
+                  "spec": {
+                    "type": "STRING"
+                  }
+                },
+                {
+                  "name": "strArg2",
+                  "spec": {
+                    "type": "STRING"
+                  }
+                }
+              ],
+              "type": "FIXED_DICT"
+            }
+          ],
+          "wire_args": [
+            "INT16",
+            "UINT16",
+            "FIXED_DICT"
+          ]
+        },
+        "41": {
+          "args": [
+            "INT16",
+            "INT16",
+            "STRING"
+          ],
+          "name": "onCmdResponse",
+          "serialized_size": 65536,
+          "source": "interfaces/ClientCommandsPort.def",
+          "wire_arg_specs": [
+            {
+              "type": "INT16"
+            },
+            {
+              "type": "INT16"
+            },
+            {
+              "type": "STRING"
+            }
+          ],
+          "wire_args": [
+            "INT16",
+            "INT16",
+            "STRING"
+          ]
+        },
+        "42": {
+          "args": [
+            "INT16",
+            "INT16",
+            "STRING",
+            "STRING"
+          ],
+          "name": "onCmdResponseExt",
+          "serialized_size": 65536,
+          "source": "interfaces/ClientCommandsPort.def",
+          "wire_arg_specs": [
+            {
+              "type": "INT16"
+            },
+            {
+              "type": "INT16"
+            },
+            {
+              "type": "STRING"
+            },
+            {
+              "type": "STRING"
+            }
+          ],
+          "wire_args": [
+            "INT16",
+            "INT16",
+            "STRING",
+            "STRING"
+          ]
+        },
+        "43": {
+          "args": [
+            "PYTHON"
+          ],
+          "name": "processInvitations",
+          "serialized_size": 65536,
+          "source": "interfaces/InvitationsClient.def",
+          "wire_arg_specs": [
+            {
+              "type": "PYTHON"
+            }
+          ],
+          "wire_args": [
+            "PYTHON"
+          ]
+        },
+        "44": {
+          "args": [
+            "UINT16",
+            "UINT8",
+            "STRING"
+          ],
+          "name": "onTokenReceived",
+          "serialized_size": 65536,
+          "source": "interfaces/AccountAuthTokenProviderClient.def",
+          "wire_arg_specs": [
+            {
+              "type": "UINT16"
+            },
+            {
+              "type": "UINT8"
+            },
+            {
+              "type": "STRING"
+            }
+          ],
+          "wire_args": [
+            "UINT16",
+            "UINT8",
+            "STRING"
+          ]
+        },
+        "45": {
+          "args": [
+            "ARRAY"
+          ],
+          "name": "updateTeamsHealthPercentage",
+          "serialized_size": 65536,
+          "source": "interfaces/TeamHealthBar_Avatar.def",
+          "wire_arg_specs": [
+            {
+              "of": {
+                "type": "UINT8"
+              },
+              "type": "ARRAY"
+            }
+          ],
+          "wire_args": [
+            "ARRAY"
+          ]
+        },
+        "46": {
+          "args": [
+            "OBJECT_ID",
+            "STRING",
+            "STRING"
+          ],
+          "name": "redrawVehicleOnRespawn",
+          "serialized_size": 65536,
+          "source": "interfaces/RespawnController_Avatar.def",
+          "wire_arg_specs": [
+            {
+              "type": "OBJECT_ID"
+            },
+            {
+              "type": "STRING"
+            },
+            {
+              "type": "STRING"
+            }
+          ],
+          "wire_args": [
+            "OBJECT_ID",
+            "STRING",
+            "STRING"
+          ]
+        },
+        "47": {
+          "args": [
+            "ARRAY"
+          ],
+          "name": "updateRespawnVehicles",
+          "serialized_size": 65536,
+          "source": "interfaces/RespawnController_Avatar.def",
+          "wire_arg_specs": [
+            {
+              "of": {
+                "alias": "RESPAWN_AVAILABLE_VEHICLE",
+                "allow_none": false,
+                "properties": [
+                  {
+                    "name": "compDescr",
+                    "spec": {
+                      "type": "STRING"
+                    }
+                  },
+                  {
+                    "name": "crewCompactDescrs",
+                    "spec": {
+                      "of": {
+                        "type": "STRING"
+                      },
+                      "type": "ARRAY"
+                    }
+                  },
+                  {
+                    "name": "settings",
+                    "spec": {
+                      "type": "UINT16"
+                    }
+                  },
+                  {
+                    "name": "vehSetups",
+                    "spec": {
+                      "alias": "POST_PROGRESSION_SETUPS",
+                      "allow_none": false,
+                      "properties": [
+                        {
+                          "name": "devicesSetups",
+                          "spec": {
+                            "of": {
+                              "of": {
+                                "type": "UINT32"
+                              },
+                              "type": "ARRAY"
+                            },
+                            "type": "ARRAY"
+                          }
+                        },
+                        {
+                          "name": "eqsSetups",
+                          "spec": {
+                            "of": {
+                              "of": {
+                                "type": "UINT32"
+                              },
+                              "type": "ARRAY"
+                            },
+                            "type": "ARRAY"
+                          }
+                        },
+                        {
+                          "name": "shellsSetups",
+                          "spec": {
+                            "of": {
+                              "of": {
+                                "type": "UINT32"
+                              },
+                              "type": "ARRAY"
+                            },
+                            "type": "ARRAY"
+                          }
+                        },
+                        {
+                          "name": "boostersSetups",
+                          "spec": {
+                            "of": {
+                              "of": {
+                                "type": "UINT32"
+                              },
+                              "type": "ARRAY"
+                            },
+                            "type": "ARRAY"
+                          }
+                        }
+                      ],
+                      "type": "FIXED_DICT"
+                    }
+                  },
+                  {
+                    "name": "vehSetupsIndexes",
+                    "spec": {
+                      "of": {
+                        "type": "UINT8"
+                      },
+                      "type": "ARRAY"
+                    }
+                  },
+                  {
+                    "name": "vehPostProgression",
+                    "spec": {
+                      "of": {
+                        "type": "INT32"
+                      },
+                      "type": "ARRAY"
+                    }
+                  },
+                  {
+                    "name": "customRoleSlotTypeId",
+                    "spec": {
+                      "type": "UINT8"
+                    }
+                  },
+                  {
+                    "name": "vehDisabledSetupSwitches",
+                    "spec": {
+                      "of": {
+                        "type": "UINT8"
+                      },
+                      "type": "ARRAY"
+                    }
+                  },
+                  {
+                    "name": "selectedComp7Skill",
+                    "spec": {
+                      "type": "INT32"
+                    }
+                  }
+                ],
+                "type": "FIXED_DICT"
+              },
+              "type": "ARRAY"
+            }
+          ],
+          "wire_args": [
+            "ARRAY"
+          ]
+        },
+        "48": {
+          "args": [
+            "ARRAY"
+          ],
+          "name": "updateRespawnCooldowns",
+          "serialized_size": 65536,
+          "source": "interfaces/RespawnController_Avatar.def",
+          "wire_arg_specs": [
+            {
+              "of": {
+                "alias": "RESPAWN_COOLDOWN_ITEM",
+                "allow_none": true,
+                "properties": [
+                  {
+                    "name": "vehTypeCompDescr",
+                    "spec": {
+                      "alias": "VEH_TYPE_CD",
+                      "type": "UINT32"
+                    }
+                  },
+                  {
+                    "name": "endOfCooldownPiT",
+                    "spec": {
+                      "type": "FLOAT32"
+                    }
+                  }
+                ],
+                "type": "FIXED_DICT"
+              },
+              "type": "ARRAY"
+            }
+          ],
+          "wire_args": [
+            "ARRAY"
+          ]
+        },
+        "49": {
+          "args": [
+            "RESPAWN_INFO"
+          ],
+          "name": "updateRespawnInfo",
+          "serialized_size": 65536,
+          "source": "interfaces/RespawnController_Avatar.def",
+          "wire_arg_specs": [
+            {
+              "alias": "RESPAWN_INFO",
+              "allow_none": true,
+              "properties": [
+                {
+                  "name": "compDescr",
+                  "spec": {
+                    "type": "STRING"
+                  }
+                },
+                {
+                  "name": "respawnType",
+                  "spec": {
+                    "type": "UINT8"
+                  }
+                },
+                {
+                  "name": "autoRespawnPiT",
+                  "spec": {
+                    "type": "FLOAT32"
+                  }
+                },
+                {
+                  "name": "manualRespawnPiT",
+                  "spec": {
+                    "type": "FLOAT32"
+                  }
+                },
+                {
+                  "name": "respawnZones",
+                  "spec": {
+                    "alias": "LIST_OF_RESPAWN_ZONE",
+                    "of": {
+                      "alias": "RESPAWN_ZONE",
+                      "allow_none": true,
+                      "properties": [
+                        {
+                          "name": "position",
+                          "spec": {
+                            "type": "VECTOR3"
+                          }
+                        },
+                        {
+                          "name": "isEnemyNear",
+                          "spec": {
+                            "type": "BOOL"
+                          }
+                        }
+                      ],
+                      "type": "FIXED_DICT"
+                    },
+                    "type": "ARRAY"
+                  }
+                },
+                {
+                  "name": "chosenRespawnZone",
+                  "spec": {
+                    "type": "VECTOR3"
+                  }
+                },
+                {
+                  "name": "vehSetupsIndexes",
+                  "spec": {
+                    "of": {
+                      "type": "UINT8"
+                    },
+                    "type": "ARRAY"
+                  }
+                }
+              ],
+              "type": "FIXED_DICT"
+            }
+          ],
+          "wire_args": [
+            "FIXED_DICT"
+          ]
+        },
+        "5": {
+          "args": [
+            "UINT8"
+          ],
+          "name": "protectionZoneShooting",
+          "serialized_size": 2,
+          "source": "interfaces/AvatarEpic.def",
+          "wire_arg_specs": [
+            {
+              "type": "UINT8"
+            }
+          ],
+          "wire_args": [
+            "UINT8"
+          ]
+        },
+        "50": {
+          "args": [
+            "ARRAY"
+          ],
+          "name": "updateVehicleLimits",
+          "serialized_size": 65536,
+          "source": "interfaces/RespawnController_Avatar.def",
+          "wire_arg_specs": [
+            {
+              "of": {
+                "alias": "RESPAWN_LIMITED_VEHICLES",
+                "allow_none": true,
+                "properties": [
+                  {
+                    "name": "group",
+                    "spec": {
+                      "type": "UINT8"
+                    }
+                  },
+                  {
+                    "name": "vehTypeCompDescrs",
+                    "spec": {
+                      "type": "PYTHON"
+                    }
+                  }
+                ],
+                "type": "FIXED_DICT"
+              },
+              "type": "ARRAY"
+            }
+          ],
+          "wire_args": [
+            "ARRAY"
+          ]
+        },
+        "51": {
+          "args": [
+            "ARRAY"
+          ],
+          "name": "onTeamLivesRestored",
+          "serialized_size": 65536,
+          "source": "interfaces/RespawnController_Avatar.def",
+          "wire_arg_specs": [
+            {
+              "of": {
+                "type": "UINT8"
+              },
+              "type": "ARRAY"
+            }
+          ],
+          "wire_args": [
+            "ARRAY"
+          ]
+        },
+        "52": {
+          "args": [
+            "STRING",
+            "PYTHON"
+          ],
+          "name": "externalTrigger",
+          "serialized_size": 65536,
+          "source": "interfaces/TriggersController_Avatar.def",
+          "wire_arg_specs": [
+            {
+              "type": "STRING"
+            },
+            {
+              "type": "PYTHON"
+            }
+          ],
+          "wire_args": [
+            "STRING",
+            "PYTHON"
+          ]
+        },
+        "53": {
+          "args": [
+            "UINT8",
+            "ARRAY"
+          ],
+          "name": "showDestructibleShotResults",
+          "serialized_size": 65536,
+          "source": "interfaces/AvatarEpic.def",
+          "wire_arg_specs": [
+            {
+              "type": "UINT8"
+            },
+            {
+              "of": {
+                "type": "UINT32"
+              },
+              "type": "ARRAY"
+            }
+          ],
+          "wire_args": [
+            "UINT8",
+            "ARRAY"
+          ]
+        },
+        "54": {
+          "args": [
+            "STRING"
+          ],
+          "name": "update",
+          "serialized_size": 65536,
+          "source": "Avatar.def",
+          "wire_arg_specs": [
+            {
+              "type": "STRING"
+            }
+          ],
+          "wire_args": [
+            "STRING"
+          ]
+        },
+        "55": {
+          "args": [
+            "STRING",
+            "UINT8",
+            "UINT32"
+          ],
+          "name": "onKickedFromServer",
+          "serialized_size": 65536,
+          "source": "Avatar.def",
+          "wire_arg_specs": [
+            {
+              "type": "STRING"
+            },
+            {
+              "type": "UINT8"
+            },
+            {
+              "type": "UINT32"
+            }
+          ],
+          "wire_args": [
+            "STRING",
+            "UINT8",
+            "UINT32"
+          ]
+        },
+        "56": {
+          "args": [
+            "STRING"
+          ],
+          "name": "onIGRTypeChanged",
+          "serialized_size": 65536,
+          "source": "Avatar.def",
+          "wire_arg_specs": [
+            {
+              "type": "STRING"
+            }
+          ],
+          "wire_args": [
+            "STRING"
+          ]
+        },
+        "57": {
+          "args": [
+            "UINT32",
+            "STRING"
+          ],
+          "name": "receiveAccountStats",
+          "serialized_size": 65536,
+          "source": "Avatar.def",
+          "wire_arg_specs": [
+            {
+              "type": "UINT32"
+            },
+            {
+              "type": "STRING"
+            }
+          ],
+          "wire_args": [
+            "UINT32",
+            "STRING"
+          ]
+        },
+        "58": {
+          "args": [
+            "ARRAY"
+          ],
+          "name": "onBootcampEvent",
+          "serialized_size": 65536,
+          "source": "Avatar.def",
+          "wire_arg_specs": [
+            {
+              "of": {
+                "type": "UINT64"
+              },
+              "type": "ARRAY"
+            }
+          ],
+          "wire_args": [
+            "ARRAY"
+          ]
+        },
+        "59": {
+          "args": [
+            "OBJECT_ID",
+            "ARRAY",
+            "ARRAY"
+          ],
+          "name": "showOtherVehicleDamagedDevices",
+          "serialized_size": 65536,
+          "source": "Avatar.def",
+          "wire_arg_specs": [
+            {
+              "type": "OBJECT_ID"
+            },
+            {
+              "of": {
+                "alias": "EXTRA_ID",
+                "type": "UINT8"
+              },
+              "type": "ARRAY"
+            },
+            {
+              "of": {
+                "alias": "EXTRA_ID",
+                "type": "UINT8"
+              },
+              "type": "ARRAY"
+            }
+          ],
+          "wire_args": [
+            "OBJECT_ID",
+            "ARRAY",
+            "ARRAY"
+          ]
+        },
+        "6": {
+          "args": [
+            "UINT8"
+          ],
+          "name": "onSectorShooting",
+          "serialized_size": 2,
+          "source": "interfaces/AvatarEpic.def",
+          "wire_arg_specs": [
+            {
+              "type": "UINT8"
+            }
+          ],
+          "wire_args": [
+            "UINT8"
+          ]
+        },
+        "60": {
+          "args": [
+            "ARRAY"
+          ],
+          "name": "showShotResults",
+          "serialized_size": 65536,
+          "source": "Avatar.def",
+          "wire_arg_specs": [
+            {
+              "of": {
+                "type": "UINT64"
+              },
+              "type": "ARRAY"
+            }
+          ],
+          "wire_args": [
+            "ARRAY"
+          ]
+        },
+        "61": {
+          "args": [
+            "UINT8",
+            "STRING"
+          ],
+          "name": "showDevelopmentInfo",
+          "serialized_size": 65536,
+          "source": "Avatar.def",
+          "wire_arg_specs": [
+            {
+              "type": "UINT8"
+            },
+            {
+              "type": "STRING"
+            }
+          ],
+          "wire_args": [
+            "UINT8",
+            "STRING"
+          ]
+        },
+        "62": {
+          "args": [
+            "SHOT_ID",
+            "UINT8",
+            "UINT8",
+            "VECTOR3",
+            "VECTOR3",
+            "ARRAY"
+          ],
+          "name": "explodeProjectile",
+          "serialized_size": 65536,
+          "source": "Avatar.def",
+          "wire_arg_specs": [
+            {
+              "alias": "SHOT_ID",
+              "type": "INT32"
+            },
+            {
+              "type": "UINT8"
+            },
+            {
+              "type": "UINT8"
+            },
+            {
+              "type": "VECTOR3"
+            },
+            {
+              "type": "VECTOR3"
+            },
+            {
+              "of": {
+                "type": "UINT32"
+              },
+              "type": "ARRAY"
+            }
+          ],
+          "wire_args": [
+            "INT32",
+            "UINT8",
+            "UINT8",
+            "VECTOR3",
+            "VECTOR3",
+            "ARRAY"
+          ]
+        },
+        "63": {
+          "args": [
+            "INT8",
+            "UINT8",
+            "PYTHON"
+          ],
+          "name": "onRoundFinished",
+          "serialized_size": 65536,
+          "source": "Avatar.def",
+          "wire_arg_specs": [
+            {
+              "type": "INT8"
+            },
+            {
+              "type": "UINT8"
+            },
+            {
+              "type": "PYTHON"
+            }
+          ],
+          "wire_args": [
+            "INT8",
+            "UINT8",
+            "PYTHON"
+          ]
+        },
+        "64": {
+          "args": [
+            "ARRAY"
+          ],
+          "name": "onBattleEvents",
+          "serialized_size": 65536,
+          "source": "Avatar.def",
+          "wire_arg_specs": [
+            {
+              "of": {
+                "alias": "BATTLE_EVENT",
+                "allow_none": true,
+                "properties": [
+                  {
+                    "name": "eventType",
+                    "spec": {
+                      "type": "UINT8"
+                    }
+                  },
+                  {
+                    "name": "targetID",
+                    "spec": {
+                      "type": "OBJECT_ID"
+                    }
+                  },
+                  {
+                    "name": "details",
+                    "spec": {
+                      "type": "UINT64"
+                    }
+                  },
+                  {
+                    "name": "count",
+                    "spec": {
+                      "type": "UINT16"
+                    }
+                  }
+                ],
+                "type": "FIXED_DICT"
+              },
+              "type": "ARRAY"
+            }
+          ],
+          "wire_args": [
+            "ARRAY"
+          ]
+        },
+        "65": {
+          "args": [
+            "BATTLE_EVENTS_SUMMARY"
+          ],
+          "name": "battleEventsSummary",
+          "serialized_size": 65536,
+          "source": "Avatar.def",
+          "wire_arg_specs": [
+            {
+              "alias": "BATTLE_EVENTS_SUMMARY",
+              "allow_none": true,
+              "properties": [
+                {
+                  "name": "damage",
+                  "spec": {
+                    "type": "UINT32"
+                  }
+                },
+                {
+                  "name": "trackAssist",
+                  "spec": {
+                    "type": "UINT32"
+                  }
+                },
+                {
+                  "name": "radioAssist",
+                  "spec": {
+                    "type": "UINT32"
+                  }
+                },
+                {
+                  "name": "stunAssist",
+                  "spec": {
+                    "type": "UINT32"
+                  }
+                },
+                {
+                  "name": "smokeAssist",
+                  "spec": {
+                    "type": "UINT32"
+                  }
+                },
+                {
+                  "name": "inspireAssist",
+                  "spec": {
+                    "type": "UINT32"
+                  }
+                },
+                {
+                  "name": "tankings",
+                  "spec": {
+                    "type": "UINT32"
+                  }
+                },
+                {
+                  "name": "lastKillerID",
+                  "spec": {
+                    "type": "OBJECT_ID"
+                  }
+                },
+                {
+                  "name": "lastDeathReasonID",
+                  "spec": {
+                    "type": "UINT8"
+                  }
+                }
+              ],
+              "type": "FIXED_DICT"
+            }
+          ],
+          "wire_args": [
+            "FIXED_DICT"
+          ]
+        },
+        "66": {
+          "args": [
+            "UINT8",
+            "STRING"
+          ],
+          "name": "updateArena",
+          "serialized_size": 65536,
+          "source": "Avatar.def",
+          "wire_arg_specs": [
+            {
+              "type": "UINT8"
+            },
+            {
+              "type": "STRING"
+            }
+          ],
+          "wire_args": [
+            "UINT8",
+            "STRING"
+          ]
+        },
+        "67": {
+          "args": [
+            "ARRAY",
+            "ARRAY"
+          ],
+          "name": "updatePositions",
+          "serialized_size": 65536,
+          "source": "Avatar.def",
+          "wire_arg_specs": [
+            {
+              "of": {
+                "type": "UINT8"
+              },
+              "type": "ARRAY"
+            },
+            {
+              "of": {
+                "type": "INT16"
+              },
+              "type": "ARRAY"
+            }
+          ],
+          "wire_args": [
+            "ARRAY",
+            "ARRAY"
+          ]
+        },
+        "68": {
+          "args": [
+            "STRING"
+          ],
+          "name": "receivePhysicsDebugInfo",
+          "serialized_size": 65536,
+          "source": "Avatar.def",
+          "wire_arg_specs": [
+            {
+              "type": "STRING"
+            }
+          ],
+          "wire_args": [
+            "STRING"
+          ]
+        },
+        "69": {
+          "args": [
+            "ARRAY",
+            "ARRAY"
+          ],
+          "name": "updateCarriedFlagPositions",
+          "serialized_size": 65536,
+          "source": "Avatar.def",
+          "wire_arg_specs": [
+            {
+              "of": {
+                "type": "UINT8"
+              },
+              "type": "ARRAY"
+            },
+            {
+              "of": {
+                "type": "INT16"
+              },
+              "type": "ARRAY"
+            }
+          ],
+          "wire_args": [
+            "ARRAY",
+            "ARRAY"
+          ]
+        },
+        "7": {
+          "args": [
+            "UINT8"
+          ],
+          "name": "onRankUpdate",
+          "serialized_size": 2,
+          "source": "interfaces/AvatarEpic.def",
+          "wire_arg_specs": [
+            {
+              "type": "UINT8"
+            }
+          ],
+          "wire_args": [
+            "UINT8"
+          ]
+        },
+        "70": {
+          "args": [
+            "STRING"
+          ],
+          "name": "receiveNotification",
+          "serialized_size": 65536,
+          "source": "Avatar.def",
+          "wire_arg_specs": [
+            {
+              "type": "STRING"
+            }
+          ],
+          "wire_args": [
+            "STRING"
+          ]
+        },
+        "71": {
+          "args": [
+            "STRING"
+          ],
+          "name": "updateAvatarPrivateStats",
+          "serialized_size": 65536,
+          "source": "Avatar.def",
+          "wire_arg_specs": [
+            {
+              "type": "STRING"
+            }
+          ],
+          "wire_args": [
+            "STRING"
+          ]
+        },
+        "72": {
+          "args": [
+            "SMOKE_INFO"
+          ],
+          "name": "onSmoke",
+          "serialized_size": 65536,
+          "source": "Avatar.def",
+          "wire_arg_specs": [
+            {
+              "alias": "SMOKE_INFO",
+              "allow_none": true,
+              "properties": [
+                {
+                  "name": "smokeID",
+                  "spec": {
+                    "type": "FLOAT64"
+                  }
+                },
+                {
+                  "name": "equipmentID",
+                  "spec": {
+                    "type": "UINT16"
+                  }
+                },
+                {
+                  "name": "endTime",
+                  "spec": {
+                    "type": "FLOAT32"
+                  }
+                },
+                {
+                  "name": "team",
+                  "spec": {
+                    "type": "UINT8"
+                  }
+                },
+                {
+                  "name": "expiring",
+                  "spec": {
+                    "type": "BOOL"
+                  }
+                }
+              ],
+              "type": "FIXED_DICT"
+            }
+          ],
+          "wire_args": [
+            "FIXED_DICT"
+          ]
+        },
+        "73": {
+          "args": [
+            "STRING",
+            "PYTHON"
+          ],
+          "name": "updateQuestProgress",
+          "serialized_size": 65536,
+          "source": "Avatar.def",
+          "wire_arg_specs": [
+            {
+              "type": "STRING"
+            },
+            {
+              "type": "PYTHON"
+            }
+          ],
+          "wire_args": [
+            "STRING",
+            "PYTHON"
+          ]
+        },
+        "74": {
+          "args": [
+            "STRING",
+            "STRING",
+            "STRING",
+            "STRING",
+            "STRING"
+          ],
+          "name": "handleScriptEventFromServer",
+          "serialized_size": 65536,
+          "source": "Avatar.def",
+          "wire_arg_specs": [
+            {
+              "type": "STRING"
+            },
+            {
+              "type": "STRING"
+            },
+            {
+              "type": "STRING"
+            },
+            {
+              "type": "STRING"
+            },
+            {
+              "type": "STRING"
+            }
+          ],
+          "wire_args": [
+            "STRING",
+            "STRING",
+            "STRING",
+            "STRING",
+            "STRING"
+          ]
+        },
+        "75": {
+          "args": [
+            "BATTLE_GOODIES_LIST"
+          ],
+          "name": "setUpdatedGoodiesSnapshot",
+          "serialized_size": 65536,
+          "source": "Avatar.def",
+          "wire_arg_specs": [
+            {
+              "alias": "BATTLE_GOODIES_LIST",
+              "of": {
+                "alias": "BATTLE_GOODIE_RECORD",
+                "allow_none": true,
+                "properties": [
+                  {
+                    "name": "goodieID",
+                    "spec": {
+                      "type": "UINT32"
+                    }
+                  },
+                  {
+                    "name": "lifetime",
+                    "spec": {
+                      "type": "UINT16"
+                    }
+                  },
+                  {
+                    "name": "useby",
+                    "spec": {
+                      "type": "UINT64"
+                    }
+                  },
+                  {
+                    "name": "resource",
+                    "spec": {
+                      "alias": "GOODIE_RESOURCE",
+                      "allow_none": true,
+                      "properties": [
+                        {
+                          "name": "type",
+                          "spec": {
+                            "type": "UINT8"
+                          }
+                        },
+                        {
+                          "name": "value",
+                          "spec": {
+                            "type": "UINT16"
+                          }
+                        },
+                        {
+                          "name": "isPercentage",
+                          "spec": {
+                            "type": "BOOL"
+                          }
+                        }
+                      ],
+                      "type": "FIXED_DICT"
+                    }
+                  },
+                  {
+                    "name": "stateInfo",
+                    "spec": {
+                      "alias": "GOODIE_STATE_INFO",
+                      "allow_none": true,
+                      "properties": [
+                        {
+                          "name": "state",
+                          "spec": {
+                            "type": "UINT8"
+                          }
+                        },
+                        {
+                          "name": "finishTime",
+                          "spec": {
+                            "type": "FLOAT64"
+                          }
+                        },
+                        {
+                          "name": "count",
+                          "spec": {
+                            "type": "UINT16"
+                          }
+                        }
+                      ],
+                      "type": "FIXED_DICT"
+                    }
+                  }
+                ],
+                "type": "FIXED_DICT"
+              },
+              "type": "ARRAY"
+            }
+          ],
+          "wire_args": [
+            "ARRAY"
+          ]
+        },
+        "76": {
+          "args": [
+            "STRING"
+          ],
+          "name": "updateSpawnList",
+          "serialized_size": 65537,
+          "source": "interfaces/VehiclesSpawnListStorage_Avatar.def",
+          "wire_arg_specs": [
+            {
+              "type": "STRING"
+            }
+          ],
+          "wire_args": [
+            "STRING"
+          ]
+        },
+        "8": {
+          "args": [
+            "UINT8"
+          ],
+          "name": "onAutoAimVehicleLost",
+          "serialized_size": 2,
+          "source": "Avatar.def",
+          "wire_arg_specs": [
+            {
+              "type": "UINT8"
+            }
+          ],
+          "wire_args": [
+            "UINT8"
+          ]
+        },
+        "9": {
+          "args": [
+            "UINT8"
+          ],
+          "name": "onKickedFromArena",
+          "serialized_size": 2,
+          "source": "Avatar.def",
+          "wire_arg_specs": [
+            {
+              "type": "UINT8"
+            }
+          ],
+          "wire_args": [
+            "UINT8"
+          ]
+        }
+      },
+      "name": "avatar"
+    },
+    "6": {
+      "methods": {
+        "0": {
+          "args": [],
+          "name": "onVehiclePickup",
+          "serialized_size": 1,
+          "source": "Vehicle.def",
+          "wire_arg_specs": [],
+          "wire_args": []
+        },
+        "1": {
+          "args": [
+            "UINT8",
+            "INT8"
+          ],
+          "name": "showShooting",
+          "serialized_size": 3,
+          "source": "Vehicle.def",
+          "wire_arg_specs": [
+            {
+              "type": "UINT8"
+            },
+            {
+              "type": "INT8"
+            }
+          ],
+          "wire_args": [
+            "UINT8",
+            "INT8"
+          ]
+        },
+        "10": {
+          "args": [
+            "OBJECT_ID",
+            "ARRAY",
+            "UINT8",
+            "UINT8",
+            "BOOL"
+          ],
+          "name": "showDamageFromShot",
+          "serialized_size": 65536,
+          "source": "Vehicle.def",
+          "wire_arg_specs": [
+            {
+              "type": "OBJECT_ID"
+            },
+            {
+              "of": {
+                "type": "UINT64"
+              },
+              "type": "ARRAY"
+            },
+            {
+              "type": "UINT8"
+            },
+            {
+              "type": "UINT8"
+            },
+            {
+              "type": "BOOL"
+            }
+          ],
+          "wire_args": [
+            "OBJECT_ID",
+            "ARRAY",
+            "UINT8",
+            "UINT8",
+            "BOOL"
+          ]
+        },
+        "2": {
+          "args": [
+            "FLOAT32",
+            "FLOAT32"
+          ],
+          "name": "onPushed",
+          "serialized_size": 9,
+          "source": "Vehicle.def",
+          "wire_arg_specs": [
+            {
+              "type": "FLOAT32"
+            },
+            {
+              "type": "FLOAT32"
+            }
+          ],
+          "wire_args": [
+            "FLOAT32",
+            "FLOAT32"
+          ]
+        },
+        "3": {
+          "args": [
+            "INT16",
+            "INT16",
+            "OBJECT_ID",
+            "UINT8"
+          ],
+          "name": "onHealthChanged",
+          "serialized_size": 10,
+          "source": "Vehicle.def",
+          "wire_arg_specs": [
+            {
+              "type": "INT16"
+            },
+            {
+              "type": "INT16"
+            },
+            {
+              "type": "OBJECT_ID"
+            },
+            {
+              "type": "UINT8"
+            }
+          ],
+          "wire_args": [
+            "INT16",
+            "INT16",
+            "OBJECT_ID",
+            "UINT8"
+          ]
+        },
+        "4": {
+          "args": [
+            "UINT8",
+            "FLOAT32",
+            "FLOAT32"
+          ],
+          "name": "showAmmoBayEffect",
+          "serialized_size": 10,
+          "source": "Vehicle.def",
+          "wire_arg_specs": [
+            {
+              "type": "UINT8"
+            },
+            {
+              "type": "FLOAT32"
+            },
+            {
+              "type": "FLOAT32"
+            }
+          ],
+          "wire_args": [
+            "UINT8",
+            "FLOAT32",
+            "FLOAT32"
+          ]
+        },
+        "5": {
+          "args": [
+            "INT16",
+            "VECTOR3"
+          ],
+          "name": "onExtraHitted",
+          "serialized_size": 15,
+          "source": "Vehicle.def",
+          "wire_arg_specs": [
+            {
+              "type": "INT16"
+            },
+            {
+              "type": "VECTOR3"
+            }
+          ],
+          "wire_args": [
+            "INT16",
+            "VECTOR3"
+          ]
+        },
+        "6": {
+          "args": [
+            "FLOAT32",
+            "VECTOR3"
+          ],
+          "name": "showRammingEffect",
+          "serialized_size": 17,
+          "source": "Vehicle.def",
+          "wire_arg_specs": [
+            {
+              "type": "FLOAT32"
+            },
+            {
+              "type": "VECTOR3"
+            }
+          ],
+          "wire_args": [
+            "FLOAT32",
+            "VECTOR3"
+          ]
+        },
+        "7": {
+          "args": [
+            "OBJECT_ID",
+            "VECTOR3",
+            "UINT8",
+            "UINT8"
+          ],
+          "name": "showDamageFromExplosion",
+          "serialized_size": 19,
+          "source": "Vehicle.def",
+          "wire_arg_specs": [
+            {
+              "type": "OBJECT_ID"
+            },
+            {
+              "type": "VECTOR3"
+            },
+            {
+              "type": "UINT8"
+            },
+            {
+              "type": "UINT8"
+            }
+          ],
+          "wire_args": [
+            "OBJECT_ID",
+            "VECTOR3",
+            "UINT8",
+            "UINT8"
+          ]
+        },
+        "8": {
+          "args": [
+            "FLOAT32",
+            "VECTOR3",
+            "VECTOR3",
+            "UINT8",
+            "FLOAT32",
+            "INT8",
+            "UINT16"
+          ],
+          "name": "onStaticCollision",
+          "serialized_size": 37,
+          "source": "Vehicle.def",
+          "wire_arg_specs": [
+            {
+              "type": "FLOAT32"
+            },
+            {
+              "type": "VECTOR3"
+            },
+            {
+              "type": "VECTOR3"
+            },
+            {
+              "type": "UINT8"
+            },
+            {
+              "type": "FLOAT32"
+            },
+            {
+              "type": "INT8"
+            },
+            {
+              "type": "UINT16"
+            }
+          ],
+          "wire_args": [
+            "FLOAT32",
+            "VECTOR3",
+            "VECTOR3",
+            "UINT8",
+            "FLOAT32",
+            "INT8",
+            "UINT16"
+          ]
+        },
+        "9": {
+          "args": [
+            "OBJECT_ID",
+            "BOOL",
+            "STRING"
+          ],
+          "name": "updateLaserSight",
+          "serialized_size": 65536,
+          "source": "Vehicle.def",
+          "wire_arg_specs": [
+            {
+              "type": "OBJECT_ID"
+            },
+            {
+              "type": "BOOL"
+            },
+            {
+              "type": "STRING"
+            }
+          ],
+          "wire_args": [
+            "OBJECT_ID",
+            "BOOL",
+            "STRING"
+          ]
+        }
+      },
+      "name": "vehicle"
+    }
+  },
+  "game_version": "1.44.0.0",
+  "schema_version": 1,
+  "source": {
+    "branch": "",
+    "definitions_root": "client:scripts/entity_defs",
+    "format": "bigworld_packed_xml",
+    "kind": "lesta_entity_defs_generated",
+    "repository": ""
+  }
+}

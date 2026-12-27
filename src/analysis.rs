@@ -18,21 +18,21 @@
 //!   миникарты из `Avatar.updatePositions` с ID машин. Это отдельные типы
 //!   событий: в позиции разбора боя (`position`) они не попадают.
 //!
-//! Сырые пакеты передаются только те, которые читает Python-часть: пакеты
+//! Сырые пакеты передаются только те, для которых нужны схемы протокола: пакеты
 //! отобранных методов (для разбора аргументов по схеме версии), CreateEntity,
 //! состояние/свойства машины владельца и все пакеты сетевых объектов
 //! `0x32`/`0x37` (компоненты сущностей: `OwnVehicle.onBattleEvents` и др.,
-//! разбираются по схеме компонентов версии в `replay_decoder.network_objects`).
+//! разбираются по схеме компонентов версии в `network`).
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::io::Read;
 
+use crate::{BattleEvent, BattleEventDecodeResult, DecoderIssue};
 use flate2::read::ZlibDecoder;
-use lesta_replay_decoder::{BattleEvent, BattleEventDecodeResult, DecoderIssue};
 use serde::Serialize;
 use serde_json::{json, Value};
 
-use crate::{protocol_warnings, BinaryProtocolContext, PacketRef, RawPacketOutput};
+use super::{protocol_warnings, BinaryProtocolContext, PacketRef, RawPacketOutput};
 
 const PACKET_VISIBILITY: u32 = 0x03;
 const PACKET_CREATE_ENTITY: u32 = 0x05;
@@ -913,7 +913,7 @@ fn bigworld_length(data: &[u8]) -> Option<(usize, usize)> {
     }
 }
 
-/// Сырые пакеты, которые читает Python-часть разбора.
+/// Сырые пакеты, для которых нужны схемы протокола разбора.
 fn select_packets(
     packet_buffer: &[u8],
     packets: &[PacketRef],
@@ -1075,7 +1075,12 @@ mod tests {
             event_type: "show_damage_from_explosion".to_string(),
             ..method(6, 5.0, ALLY, 2)
         };
-        let events = vec![method(5, 4.0, ENEMY, 1), shot, method(6, 5.0, ALLY, 2), explosion];
+        let events = vec![
+            method(5, 4.0, ENEMY, 1),
+            shot,
+            method(6, 5.0, ALLY, 2),
+            explosion,
+        ];
 
         let selection = select(events);
 
@@ -1391,7 +1396,7 @@ mod tests {
             (PACKET_ENTITY_METHOD, AVATAR),
             (PACKET_ENTITY_METHOD, ENEMY),
             (PACKET_CREATE_ENTITY, ENEMY),
-            (crate::PACKET_AVATAR_STATE, AVATAR),
+            (super::super::PACKET_AVATAR_STATE, AVATAR),
             (PACKET_NETWORK_OBJECT_CREATE, ENEMY),
             (PACKET_NETWORK_OBJECT_MESSAGES, ENEMY),
             (PACKET_OWNER_STATE, OWNER),

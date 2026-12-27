@@ -5,13 +5,13 @@
 
 Для воспроизведения используйте [playback v1](docs/playback.md).
 Профиль сохраняет время пакетов, координаты и углы корпуса, изменения HP,
-режимы камеры и распознанные команды увеличения. Клиентские схемы и модели техники в комплект не входят.
+режимы камеры и распознанные команды увеличения. В комплект входят схемы протокола для версий 1.44.0.0–1.47.0.0. Модели техники поставляются отдельно.
 
 Подключение в Cargo.toml потребителя по Git:
 
 ```toml
 [dependencies]
-lesta-replay-decoder = { git = "https://github.com/inetsmol/lesta-replay-decoder.git", version = "=0.3.0" }
+lesta-replay-decoder = { git = "https://github.com/inetsmol/lesta-replay-decoder.git", version = "=0.4.0" }
 ```
 
 Фиксируйте Cargo.lock приложения или указывайте конкретную ревизию через rev.
@@ -37,11 +37,23 @@ cargo run --release -- decode /path/to/replay.mtreplay --summary
 
 Профиль для разбора боя: только бинарная секция, события и позиции с участием
 владельца, `health_changed`/`vehicle_killed` всех машин, период арены и сырые
-пакеты для Python-обогащения:
+пакеты. Флаг `--resolved` добавляет аргументы методов, состояние машин, комплектацию и события компонентов.
 
 ```bash
-cargo run --release -- decode /path/to/replay.mtreplay --profile analysis
+cargo run --release -- decode /path/to/replay.mtreplay --profile analysis --resolved
 ```
+
+В Rust передайте байты реплея в `analyze_replay(input, &DecodeLimits::default())`.
+В WASM после `prepare` и записи байтов вызовите `analysis()`. При успехе
+`bytes()` и `length()` задают UTF-8 JSON, при ошибке содержат текст ошибки.
+Декодирование использует только бинарную секцию. Проверяйте
+`diagnostics.protocol_schema.loaded` и `diagnostics.network_objects.owner_records_complete`.
+Версия без точного совпадения не получает семантику соседней версии.
+Байтовые поля представлены в hex, ключи словарей JSON всегда строки.
+
+Для новой версии добавьте в `schemas/` проверенные файлы методов, свойств и
+компонентов с одинаковой версией и пересоберите библиотеку. Каталог
+`*.post_progression.json` доступен потребителям отдельно.
 
 Все команды возвращают versioned JSON envelope. Для временной совместимости с
 прямыми consumers старого CLI доступен raw output:

@@ -95,3 +95,15 @@ pub extern "C" fn poses() -> *const [f32; 7] {
 pub extern "C" fn keys() -> *const [i32; 2] {
     SESSION.with_borrow(|s| s.result.as_ref().unwrap().keys.as_ptr())
 }
+
+/// Resolved analysis envelope as UTF-8 JSON in bytes()/length().
+#[no_mangle]
+pub extern "C" fn analysis()->bool{
+ SESSION.with_borrow_mut(|s|{
+ let input=std::mem::take(&mut s.bytes);
+ s.result=None;
+ match lesta_replay_decoder::analyze_replay(&input,&DecodeLimits::default()){
+ Ok(v)=>{s.bytes=v;true},Err(e)=>{s.bytes=e.to_string().into_bytes();false}
+ }
+ })
+}
