@@ -1,0 +1,16 @@
+[package]
+name = "mtreplay-wasm"
+version = "0.3.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+lesta-replay-decoder = { path = "..", version = "=0.3.0" }
+
+[profile.release]
+lto = true
+strip = true
+panic = "abort"
