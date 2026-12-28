@@ -29,6 +29,37 @@ pub struct Metadata {
     pub start: f32,
     pub end: f32,
     pub events: Vec<Event>,
+    pub camera: CameraMetadata,
+}
+
+#[derive(Default, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CameraMetadata {
+    pub owner: Option<i32>,
+    pub targets: Vec<CameraTarget>,
+    pub gaps: Vec<CameraGap>,
+}
+
+#[derive(Serialize)]
+pub struct CameraTarget {
+    pub index: usize,
+    pub time: f32,
+    pub vehicle: Option<i32>,
+}
+
+#[derive(Debug, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CameraIssue {
+    Size,
+    Values,
+    Target,
+}
+
+#[derive(Serialize)]
+pub struct CameraGap {
+    pub index: usize,
+    pub time: f32,
+    pub issue: CameraIssue,
 }
 
 #[derive(Serialize)]
@@ -63,6 +94,12 @@ pub struct Playback {
     pub keys: Vec<[i32; 2]>,
     /// Clock, XYZ and hull yaw/pitch/roll.
     pub poses: Vec<[f32; 7]>,
+    /// Original packet index, one per camera sample.
+    #[serde(rename = "cameraIndices")]
+    pub camera_indices: Vec<u32>,
+    /// Clock, XYZW, world-axis offset XYZ, vertical FOV, aim clip XY.
+    #[serde(rename = "cameraSamples")]
+    pub camera_samples: Vec<[f32; 11]>,
 }
 
 pub fn decode(data: &[u8], limits: &DecodeLimits) -> Result<Playback, DecodeError> {
@@ -93,9 +130,12 @@ pub fn decode(data: &[u8], limits: &DecodeLimits) -> Result<Playback, DecodeErro
             start: f32::INFINITY,
             end: f32::NEG_INFINITY,
             events: Vec::new(),
+            camera: CameraMetadata::default(),
         },
         keys: Vec::new(),
         poses: Vec::new(),
+        camera_indices: Vec::new(),
+        camera_samples: Vec::new(),
     };
     for packet in PacketIter::new(&buffer) {
         let p = packet?;
@@ -126,6 +166,29 @@ pub fn decode(data: &[u8], limits: &DecodeLimits) -> Result<Playback, DecodeErro
                     result.poses.push(pose);
                 }
             }
+            0x26 => match camera_sample(p.clock, p.payload) {
+                Ok(sample) => {
+                    result.camera_indices.push(p.index as u32);
+                    result.camera_samples.push(sample);
+                }
+                Err(issue) => result.meta.camera.gaps.push(CameraGap {
+                    index: p.index,
+                    time: p.clock,
+                    issue,
+                }),
+            },
+            0x22 => match camera_target(p.payload) {
+                Ok(vehicle) => result.meta.camera.targets.push(CameraTarget {
+                    index: p.index,
+                    time: p.clock,
+                    vehicle,
+                }),
+                Err(issue) => result.meta.camera.gaps.push(CameraGap {
+                    index: p.index,
+                    time: p.clock,
+                    issue,
+                }),
+            },
             _ => {
                 if let Some(kind) = change(&p, &context)? {
                     result.meta.events.push(Event {
@@ -136,7 +199,13 @@ pub fn decode(data: &[u8], limits: &DecodeLimits) -> Result<Playback, DecodeErro
                 }
             }
         }
-        if result.poses.len() + result.meta.events.len() > limits.max_events {
+        if result.poses.len()
+            + result.meta.events.len()
+            + result.camera_samples.len()
+            + result.meta.camera.targets.len()
+            + result.meta.camera.gaps.len()
+            > limits.max_events
+        {
             return Err(DecodeError::EventLimitExceeded {
                 limit: limits.max_events,
             });
@@ -145,7 +214,45 @@ pub fn decode(data: &[u8], limits: &DecodeLimits) -> Result<Playback, DecodeErro
     if result.poses.is_empty() {
         return Err(DecodeError::InvalidPlayback("нет полных поз техники"));
     }
+    result.meta.camera.owner = result
+        .meta
+        .camera
+        .targets
+        .first()
+        .filter(|target| target.time == 0.)
+        .and_then(|target| target.vehicle)
+        .filter(|id| context.vehicle_ids.contains(id));
     Ok(result)
+}
+
+fn camera_target(payload: &[u8]) -> Result<Option<i32>, CameraIssue> {
+    let bytes = payload.try_into().map_err(|_| CameraIssue::Target)?;
+    let vehicle = i32::from_le_bytes(bytes);
+    match vehicle {
+        0 => Ok(None),
+        1.. => Ok(Some(vehicle)),
+        _ => Err(CameraIssue::Target),
+    }
+}
+
+fn camera_sample(clock: f32, payload: &[u8]) -> Result<[f32; 11], CameraIssue> {
+    if payload.len() != 40 {
+        return Err(CameraIssue::Size);
+    }
+    let mut sample = [0.; 11];
+    sample[0] = clock;
+    for (value, bytes) in sample[1..].iter_mut().zip(payload.chunks_exact(4)) {
+        *value = f32::from_le_bytes(bytes.try_into().unwrap());
+    }
+    let norm_sq: f32 = sample[1..5].iter().map(|f| f * f).sum();
+    let fov = sample[8];
+    if !sample.iter().all(|f| f.is_finite())
+        || (norm_sq - 1.).abs() > 0.01
+        || !(fov > 0. && fov < std::f32::consts::PI)
+    {
+        return Err(CameraIssue::Values);
+    }
+    Ok(sample)
 }
 
 fn change(p: &PacketView<'_>, context: &DecodeContext) -> Result<Option<Change>, DecodeError> {
@@ -190,7 +297,9 @@ fn change(p: &PacketView<'_>, context: &DecodeContext) -> Result<Option<Change>,
 impl Playback {
     pub fn metadata_json(&self, limits: &DecodeLimits) -> Result<Vec<u8>, DecodeError> {
         let bytes = std::mem::size_of_val(self.keys.as_slice())
-            + std::mem::size_of_val(self.poses.as_slice());
+            + std::mem::size_of_val(self.poses.as_slice())
+            + std::mem::size_of_val(self.camera_indices.as_slice())
+            + std::mem::size_of_val(self.camera_samples.as_slice());
         to_json_limited(&self.meta, limits.max_output_bytes.saturating_sub(bytes)).map_err(|e| {
             match e {
                 DecodeError::OutputLimitExceeded { .. } => DecodeError::OutputLimitExceeded {
@@ -205,6 +314,36 @@ impl Playback {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn camera_sample_preserves_floats_and_rejects_invalid_packets() {
+        let fields = [0.0_f32, -0., 0., 1., -12., 5., 3., 0.9, 0., 0.15];
+        let mut payload: Vec<_> = fields.into_iter().flat_map(f32::to_le_bytes).collect();
+        let sample = camera_sample(2., &payload).unwrap();
+        assert_eq!(
+            sample.map(f32::to_bits),
+            [2., 0., -0., 0., 1., -12., 5., 3., 0.9, 0., 0.15].map(f32::to_bits)
+        );
+        assert_eq!(camera_sample(2., &payload[..39]), Err(CameraIssue::Size));
+        for (offset, value) in [(0, f32::INFINITY), (12, 0.), (28, 0.), (36, f32::NAN)] {
+            let mut bad = payload.clone();
+            bad[offset..offset + 4].copy_from_slice(&value.to_le_bytes());
+            assert_eq!(camera_sample(2., &bad), Err(CameraIssue::Values));
+        }
+        payload.push(0);
+        assert_eq!(camera_sample(2., &payload), Err(CameraIssue::Size));
+    }
+
+    #[test]
+    fn camera_target_checks_size_and_preserves_clear() {
+        assert_eq!(camera_target(&42_i32.to_le_bytes()), Ok(Some(42)));
+        assert_eq!(camera_target(&[0; 4]), Ok(None));
+        assert_eq!(camera_target(&[0; 3]), Err(CameraIssue::Target));
+        assert_eq!(
+            camera_target(&(-1_i32).to_le_bytes()),
+            Err(CameraIssue::Target)
+        );
+    }
 
     #[test]
     fn zoom_requires_exact_finite_callback() {

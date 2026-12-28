@@ -21,7 +21,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         decode.as_secs_f64() * 1000.,
         convert.as_secs_f64() * 1000.,
         start.elapsed().as_secs_f64() * 1000.,
-        meta.len() + result.poses.len() * 36
+        meta.len() + result.poses.len() * 36 + result.camera_samples.len() * 48
     );
     std::io::stdout().write_all(&json)?;
     Ok(())

@@ -96,6 +96,19 @@ pub extern "C" fn keys() -> *const [i32; 2] {
     SESSION.with_borrow(|s| s.result.as_ref().unwrap().keys.as_ptr())
 }
 
+#[no_mangle]
+pub extern "C" fn camera_count() -> usize {
+    SESSION.with_borrow(|s| s.result.as_ref().unwrap().camera_samples.len())
+}
+#[no_mangle]
+pub extern "C" fn camera_indices() -> *const u32 {
+    SESSION.with_borrow(|s| s.result.as_ref().unwrap().camera_indices.as_ptr())
+}
+#[no_mangle]
+pub extern "C" fn camera_samples() -> *const [f32; 11] {
+    SESSION.with_borrow(|s| s.result.as_ref().unwrap().camera_samples.as_ptr())
+}
+
 /// Resolved analysis envelope as UTF-8 JSON in bytes()/length().
 #[no_mangle]
 pub extern "C" fn analysis()->bool{
