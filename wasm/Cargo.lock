@@ -130,7 +130,7 @@ checksum = "8f42a60cbdf9a97f5d2305f08a87dc4e09308d1276d28c869c684d7777685682"
 
 [[package]]
 name = "lesta-replay-decoder"
-version = "0.4.1"
+version = "0.5.0"
 dependencies = [
  "blowfish",
  "cipher",
@@ -166,7 +166,7 @@ dependencies = [
 
 [[package]]
 name = "mtreplay-wasm"
-version = "0.4.1"
+version = "0.5.0"
 dependencies = [
  "lesta-replay-decoder",
 ]

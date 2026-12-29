@@ -45,7 +45,7 @@ fn semantic(name: &str, v: Value, snapshot: bool) -> Result<Value, String> {
     }
     Ok(info)
 }
-fn decode(b: &[u8], props: &Value, snapshot: bool) -> Result<Value, String> {
+pub(crate) fn decode(b: &[u8], props: &Value, snapshot: bool) -> Result<Value, String> {
     let mut pos = 1;
     let mut fields = json!({});
     let mut indexes = vec![];

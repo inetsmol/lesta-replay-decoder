@@ -1,11 +1,15 @@
-//! Playback v1. Preserve packet order, including equal timestamps.
+//! Playback v2. Preserve packet order, including equal timestamps.
 use super::*;
 use serde::Deserialize;
+
+mod events;
 
 #[derive(Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Header {
     pub map_name: Option<String>,
+    #[serde(rename = "gameplayID")]
+    pub gameplay_id: Option<String>,
     pub map_display_name: Option<String>,
     pub client_version_from_xml: Option<String>,
     pub client_version_from_exe: Option<String>,
@@ -30,6 +34,9 @@ pub struct Metadata {
     pub end: f32,
     pub events: Vec<Event>,
     pub camera: CameraMetadata,
+    pub packets: events::PacketStats,
+    #[serde(rename = "eventSchema")]
+    pub event_schema: Option<&'static str>,
 }
 
 #[derive(Default, Serialize)]
@@ -38,6 +45,60 @@ pub struct CameraMetadata {
     pub owner: Option<i32>,
     pub targets: Vec<CameraTarget>,
     pub gaps: Vec<CameraGap>,
+    pub modules: Option<CameraModules>,
+}
+
+#[derive(Serialize)]
+pub struct CameraModules {
+    pub chassis: u32,
+    pub turret: u32,
+    pub gun: u32,
+}
+
+fn schema_files(header: &Header) -> Option<(&'static str, [&'static str; 3])> {
+    let version = header
+        .client_version_from_xml
+        .as_deref()?
+        .split(|c: char| !c.is_ascii_digit() && c != '.')
+        .map(|v| v.trim_matches('.'))
+        .find(|v| v.matches('.').count() == 3)?;
+    SCHEMAS.iter().find(|(v, _)| *v == version).copied()
+}
+
+fn modules_from_create(payload: &[u8], props: &Value) -> Option<(CameraModules, Option<u16>)> {
+    let body = payload.get(46..)?;
+    if read_u32(payload, 42).ok()? as usize != body.len() {
+        return None;
+    }
+    let decoded = crate::state::decode(body, props, false).ok()?;
+    let fields = &decoded["fields"];
+    let d = &fields["publicInfo"]["vehicle_descriptor"];
+    let modules = CameraModules {
+        chassis: d["chassis_id"].as_u64()?.try_into().ok()?,
+        turret: d["turret_id"].as_u64()?.try_into().ok()?,
+        gun: d["gun_id"].as_u64()?.try_into().ok()?,
+    };
+    Some((
+        modules,
+        fields["gunAnglesPacked"]
+            .as_u64()
+            .and_then(|v| v.try_into().ok()),
+    ))
+}
+
+fn gun_update(payload: &[u8], owner: Option<i32>, property: Option<i32>) -> Option<Change> {
+    let vehicle = owner?;
+    if payload.len() != 14
+        || read_i32(payload, 0).ok()? != vehicle
+        || read_i32(payload, 4).ok()? != property?
+        || read_u32(payload, 8).ok()? != 2
+    {
+        return None;
+    }
+    Some(Change::Gun {
+        vehicle,
+        packed: read_u16(payload, 12).ok()?,
+    })
 }
 
 #[derive(Serialize)]
@@ -84,6 +145,19 @@ pub enum Change {
         old: i32,
         new: i32,
         source: i32,
+        reason: u8,
+    },
+    Battle {
+        kind: &'static str,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        vehicle: Option<i32>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        source: Option<i32>,
+        data: Value,
+    },
+    Gun {
+        vehicle: i32,
+        packed: u16,
     },
 }
 
@@ -121,10 +195,60 @@ pub fn decode(data: &[u8], limits: &DecodeLimits) -> Result<Playback, DecodeErro
     let buffer = decrypt_and_decompress_with_limits(&block, limits)?;
     drop(block);
     let mut context = DecodeContext::default();
+    let version = PacketIter::new(&buffer)
+        .take(32)
+        .filter_map(Result::ok)
+        .find_map(|p| {
+            if p.packet_type != 0x18 {
+                return None;
+            }
+            let value = p.payload.get(4..)?;
+            (read_u32(p.payload, 0).ok()? as usize == value.len())
+                .then(|| std::str::from_utf8(value).ok())
+                .flatten()
+        });
+    let schema = schema_files(&header).filter(|(v, _)| version == Some(*v));
+    let methods = schema
+        .and_then(|(_, files)| serde_json::from_str::<Value>(files[0]).ok())
+        .unwrap_or(Value::Null);
+    let properties = schema
+        .and_then(|(_, files)| serde_json::from_str::<Value>(files[1]).ok())
+        .unwrap_or(Value::Null);
+    let props = &properties["entity_types"]["6"]["exposed_properties"];
+    let mut world = events::World::new(
+        &methods,
+        props,
+        schema.is_some_and(|(v, _)| v == "1.47.0.0"),
+    );
+    let component_schema =
+        schema.and_then(|(_, files)| serde_json::from_str::<Value>(files[2]).ok());
+    let mut stream = component_schema.as_ref().and_then(|schema| {
+        let descriptors = PacketIter::new(&buffer)
+            .take(limits.max_packets)
+            .filter_map(|p| {
+                let p = p.ok()?;
+                (p.packet_type == 0x32)
+                    .then(|| crate::network::PlaybackStream::body(p.payload))
+                    .flatten()
+            })
+            .collect::<Vec<_>>();
+        crate::network::PlaybackStream::new(&descriptors, schema)
+    });
+    let mut effects = Vec::new();
+    let gun_property = props.as_object().and_then(|v| {
+        v.iter().find_map(|(k, row)| {
+            (row["name"] == "gunAnglesPacked" && row["wire_spec"]["type"] == "UINT16")
+                .then(|| k.parse::<i32>().ok())
+                .flatten()
+        })
+    });
+    let mut creates = BTreeMap::new();
     context.vehicle_ids.extend(header.vehicles.keys().copied());
     let mut result = Playback {
         meta: Metadata {
-            schema: 1,
+            schema: 2,
+            packets: events::PacketStats::default(),
+            event_schema: schema.map(|(version, _)| version),
             decoder: DECODER_VERSION,
             header,
             start: f32::INFINITY,
@@ -149,21 +273,32 @@ pub fn decode(data: &[u8], limits: &DecodeLimits) -> Result<Playback, DecodeErro
         }
         result.meta.start = result.meta.start.min(p.clock);
         result.meta.end = result.meta.end.max(p.clock);
+        result.meta.packets.total += 1;
+        let event_count = result.meta.events.len();
+        let pose_count = result.poses.len();
+        let camera_count = result.camera_samples.len() + result.meta.camera.targets.len();
         match p.packet_type {
-            0x05 => register_vehicle(&p, &mut context)?,
+            0x05 => {
+                register_vehicle(&p, &mut context)?;
+                if p.payload.len() >= 46 && read_u16(p.payload, 4)? == 6 {
+                    let id = read_i32(p.payload, 0)?;
+                    if result.meta.header.vehicles.contains_key(&id) {
+                        creates.entry(id).or_insert((p.index, p.clock, p.payload));
+                    }
+                }
+            }
             0x0a => {
                 if let (Some(id), Some([x, y, z]), Some([yaw, pitch, roll])) =
                     position_components(&p)
                 {
-                    if !context.vehicle_ids.contains(&id) {
-                        continue;
+                    if context.vehicle_ids.contains(&id) {
+                        let pose = [p.clock, x, y, z, yaw, pitch, roll];
+                        if !pose.iter().all(|f| f.is_finite()) {
+                            return Err(DecodeError::InvalidPlayback("pose"));
+                        }
+                        result.keys.push([p.index as i32, id]);
+                        result.poses.push(pose);
                     }
-                    let pose = [p.clock, x, y, z, yaw, pitch, roll];
-                    if !pose.iter().all(|f| f.is_finite()) {
-                        return Err(DecodeError::InvalidPlayback("pose"));
-                    }
-                    result.keys.push([p.index as i32, id]);
-                    result.poses.push(pose);
                 }
             }
             0x26 => match camera_sample(p.clock, p.payload) {
@@ -178,25 +313,85 @@ pub fn decode(data: &[u8], limits: &DecodeLimits) -> Result<Playback, DecodeErro
                 }),
             },
             0x22 => match camera_target(p.payload) {
-                Ok(vehicle) => result.meta.camera.targets.push(CameraTarget {
-                    index: p.index,
-                    time: p.clock,
-                    vehicle,
-                }),
+                Ok(vehicle) => {
+                    if result.meta.camera.targets.is_empty() && p.clock == 0. {
+                        result.meta.camera.owner = vehicle;
+                    }
+                    result.meta.camera.targets.push(CameraTarget {
+                        index: p.index,
+                        time: p.clock,
+                        vehicle,
+                    })
+                }
                 Err(issue) => result.meta.camera.gaps.push(CameraGap {
                     index: p.index,
                     time: p.clock,
                     issue,
                 }),
             },
-            _ => {
-                if let Some(kind) = change(&p, &context)? {
+            0x07 => {
+                if let Some(kind) = gun_update(p.payload, result.meta.camera.owner, gun_property) {
                     result.meta.events.push(Event {
                         index: p.index,
                         time: p.clock,
                         kind,
                     });
                 }
+            }
+            _ => {
+                if let Some(kind) = change(&p)? {
+                    result.meta.events.push(Event {
+                        index: p.index,
+                        time: p.clock,
+                        kind,
+                    });
+                }
+            }
+        }
+        let recognized = world
+            .packet(
+                &p,
+                &context.vehicle_ids,
+                result.meta.camera.owner,
+                &mut effects,
+            )
+            .is_some();
+        if let Some(stream) = stream
+            .as_mut()
+            .filter(|_| matches!(p.packet_type, 0x32 | 0x37))
+        {
+            stream.observe(
+                p.index,
+                p.packet_type,
+                p.clock,
+                p.payload,
+                |vehicle, component, name, value| {
+                    if context.vehicle_ids.contains(&vehicle) {
+                        world.component(vehicle, component, name, value, &mut effects);
+                    }
+                },
+            );
+        }
+        result
+            .meta
+            .events
+            .extend(effects.drain(..).map(|kind| Event {
+                index: p.index,
+                time: p.clock,
+                kind,
+            }));
+        if recognized
+            || event_count != result.meta.events.len()
+            || pose_count != result.poses.len()
+            || camera_count != result.camera_samples.len() + result.meta.camera.targets.len()
+        {
+            result.meta.packets.decoded += 1;
+        } else {
+            let packets = &mut result.meta.packets;
+            if packets.unsupported.len() < 256 || packets.unsupported.contains_key(&p.packet_type) {
+                *packets.unsupported.entry(p.packet_type).or_default() += 1;
+            } else {
+                packets.unsupported_other += 1;
             }
         }
         if result.poses.len()
@@ -222,6 +417,42 @@ pub fn decode(data: &[u8], limits: &DecodeLimits) -> Result<Playback, DecodeErro
         .filter(|target| target.time == 0.)
         .and_then(|target| target.vehicle)
         .filter(|id| context.vehicle_ids.contains(id));
+    if let Some(owner) = result.meta.camera.owner {
+        if let Some(&(index, time, payload)) = creates.get(&owner) {
+            if let Some((modules, initial)) = modules_from_create(payload, props) {
+                result.meta.camera.modules = Some(modules);
+                if let Some(packed) = initial {
+                    if result.meta.events.len()
+                        + result.poses.len()
+                        + result.camera_samples.len()
+                        + result.meta.camera.targets.len()
+                        + result.meta.camera.gaps.len()
+                        >= limits.max_events
+                    {
+                        return Err(DecodeError::EventLimitExceeded {
+                            limit: limits.max_events,
+                        });
+                    }
+                    let at = result.meta.events.partition_point(|e| e.index < index);
+                    result.meta.events.insert(
+                        at,
+                        Event {
+                            index,
+                            time,
+                            kind: Change::Gun {
+                                vehicle: owner,
+                                packed,
+                            },
+                        },
+                    );
+                }
+            }
+        }
+    }
+    result.meta.events.retain(|event| match &event.kind {
+        Change::Gun { vehicle, .. } => result.meta.camera.owner == Some(*vehicle),
+        _ => true,
+    });
     Ok(result)
 }
 
@@ -255,7 +486,7 @@ fn camera_sample(clock: f32, payload: &[u8]) -> Result<[f32; 11], CameraIssue> {
     Ok(sample)
 }
 
-fn change(p: &PacketView<'_>, context: &DecodeContext) -> Result<Option<Change>, DecodeError> {
+fn change(p: &PacketView<'_>) -> Result<Option<Change>, DecodeError> {
     let b = p.payload;
     Ok(match p.packet_type {
         0x1b if (5..=68).contains(&b.len())
@@ -273,22 +504,6 @@ fn change(p: &PacketView<'_>, context: &DecodeContext) -> Result<Option<Change>,
         {
             let zoom = f64::from_be_bytes(b[20..28].try_into().unwrap());
             (zoom > 0. && zoom < 1000.).then_some(Change::Zoom { zoom })
-        }
-        0x08 if b.len() >= 21
-            && read_i32(b, 4)? == MODERN_HEALTH_CHANGED_METHOD
-            && read_u32(b, 8)? as usize == b.len() - 12 =>
-        {
-            decode_entity_method(p, context)
-                .into_iter()
-                .find(|e| e.event_type == "health_changed")
-                .and_then(|e| {
-                    Some(Change::Health {
-                        vehicle: e.entity_id?,
-                        old: e.old_health?,
-                        new: e.new_health?,
-                        source: e.source_id?,
-                    })
-                })
         }
         _ => None,
     })
@@ -313,6 +528,24 @@ impl Playback {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn gun_angle_requires_exact_packet_and_owner() {
+        let mut b = [1, 0, 0, 0, 14, 0, 0, 0, 2, 0, 0, 0, 45, 128];
+        assert!(matches!(
+            gun_update(&b, Some(1), Some(14)),
+            Some(Change::Gun {
+                vehicle: 1,
+                packed: 32813
+            })
+        ));
+        assert!(gun_update(&b, Some(2), Some(14)).is_none());
+        assert!(gun_update(&b, None, Some(14)).is_none());
+        assert!(gun_update(&b, Some(1), None).is_none());
+        assert!(gun_update(&b[..13], Some(1), Some(14)).is_none());
+        b[8] = 3;
+        assert!(gun_update(&b, Some(1), Some(14)).is_none());
+    }
+
     use super::*;
 
     #[test]
@@ -360,7 +593,7 @@ mod tests {
                 payload,
                 raw: &[],
             };
-            change(&packet, &DecodeContext::default()).unwrap()
+            change(&packet).unwrap()
         };
         assert!(matches!(zoom(&bytes), Some(Change::Zoom { zoom: 8. })));
         assert!(zoom(&bytes[..31]).is_none());

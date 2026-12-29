@@ -161,6 +161,47 @@ impl<'a> Stream<'a> {
         let (v, end) = wire::decode(s, b, start).ok()?;
         Some((Record::Member(i, j, Some(0), v, start), end))
     }
+    fn property(
+        &mut self,
+        i: usize,
+        j: usize,
+        op: Option<u8>,
+        value: Value,
+        raw: &[u8],
+    ) -> (Value, Value) {
+        let Some(op) = op else {
+            return (value, Value::Null);
+        };
+        if op == 0 {
+            self.values.insert((i, j), Some(value.clone()));
+            return (value, Value::Null);
+        }
+        self.inc("nested_changes");
+        let c = &self.components[i];
+        let member = c.members[j];
+        let name = member["name"].as_str().unwrap();
+        let spec = &member["wire_spec"];
+        let current = self.values.entry((i, j)).or_insert_with(|| {
+            c.values
+                .get(name)
+                .cloned()
+                .or_else(|| wire::default_value(spec).ok())
+        });
+        let n = c.ty.unwrap()["properties"].as_array().unwrap().len();
+        if let Some((value, change)) = current
+            .as_ref()
+            .filter(|_| self.live.get(&c.handle) == Some(&i))
+            .and_then(|v| wire::nested(spec, v, op, raw, n, j).ok())
+        {
+            *current = Some(value.clone());
+            (value, change)
+        } else {
+            *current = None;
+            self.inc("nested_changes_undecoded");
+            (Value::Null, Value::Null)
+        }
+    }
+
     fn prefix(&self, b: &[u8]) -> (Vec<(Record, usize)>, usize) {
         let mut out = vec![];
         let mut pos = 0;
@@ -238,37 +279,9 @@ impl<'a> Stream<'a> {
                 Record::Unknown => self.inc("records_without_schema"),
                 Record::Member(i, j, op, mut value, start) => {
                     let raw = &b[start..end];
-                    let mut change = Value::Null;
-                    let member = self.components[i].members[j];
-                    let name = member["name"].as_str().unwrap();
-                    if let Some(op) = op {
-                        if op == 0 {
-                            self.values.insert((i, j), Some(value.clone()));
-                        } else {
-                            self.inc("nested_changes");
-                            let c = &self.components[i];
-                            let s = &member["wire_spec"];
-                            let current = self.values.entry((i, j)).or_insert_with(|| {
-                                c.values
-                                    .get(name)
-                                    .cloned()
-                                    .or_else(|| wire::default_value(s).ok())
-                            });
-                            let n = c.ty.unwrap()["properties"].as_array().unwrap().len();
-                            if let Some((v, d)) = current
-                                .as_ref()
-                                .filter(|_| self.live.get(&c.handle) == Some(&i))
-                                .and_then(|v| wire::nested(s, v, op, raw, n, j).ok())
-                            {
-                                *current = Some(v.clone());
-                                value = v;
-                                change = d;
-                            } else {
-                                *current = None;
-                                self.inc("nested_changes_undecoded")
-                            }
-                        }
-                    }
+                    let name = self.components[i].members[j]["name"].as_str().unwrap();
+                    let (next, change) = self.property(i, j, op, value, raw);
+                    value = next;
                     let info = &self.info[i];
                     // A small nested update may emit a large copy of the previous array.
                     let message = json!({
@@ -360,6 +373,116 @@ pub fn stream(packets: &[Value], schema: &Value) -> Option<Value> {
     result["messages"] = Value::Array(s.messages);
     Some(result)
 }
+pub(crate) struct PlaybackStream<'a> {
+    types: Types<'a>,
+    stream: Stream<'a>,
+}
+
+impl<'a> PlaybackStream<'a> {
+    pub(crate) fn new(descriptors: &[&[u8]], schema: &'a Value) -> Option<Self> {
+        let (_, types, _) = registry::calibrate(descriptors, schema)?;
+        Some(Self {
+            types,
+            stream: Stream::default(),
+        })
+    }
+
+    pub(crate) fn body(payload: &[u8]) -> Option<&[u8]> {
+        let b = payload.get(4..)?;
+        (b.len() <= 65536 && u32::from_le_bytes(payload[..4].try_into().ok()?) as usize == b.len())
+            .then_some(b)
+    }
+
+    pub(crate) fn observe(
+        &mut self,
+        index: usize,
+        packet_type: u32,
+        clock: f32,
+        payload: &[u8],
+        mut emit: impl FnMut(i32, &str, &str, Value),
+    ) -> Option<()> {
+        let b = Self::body(payload)?;
+        let s = &mut self.stream;
+        if packet_type == 0x32 {
+            if s.components.len() >= 100_000 {
+                return None;
+            }
+            let before = s.components.len();
+            s.create(&json!({"packet_index":index,"clock":clock}), b, &self.types);
+            for i in before..s.components.len() {
+                let info = &s.info[i];
+                let Some(id) = info["parent_entity_id"].as_i64() else {
+                    continue;
+                };
+                let Some(component) = s.components[i].ty.and_then(|c| c["name"].as_str()) else {
+                    continue;
+                };
+                if let Some(fields) = s.components[i].values.as_object() {
+                    for (name, value) in fields {
+                        if playback_member(component, name) {
+                            emit(id as i32, component, name, value.clone());
+                        }
+                    }
+                }
+            }
+            return (s.components.len() > before).then_some(());
+        }
+        let mut pos = 0;
+        while let Some((record, end)) = s.record(b, pos) {
+            match record {
+                Record::Destroy(handle) => s.release(handle),
+                Record::Unknown => (),
+                Record::Member(i, j, op, value, start) => {
+                    let c = &s.components[i];
+                    let component = c.ty?["name"].as_str()?;
+                    let name = c.members[j]["name"].as_str()?;
+                    if playback_member(component, name) {
+                        if let Some(id) = s.info[i]["parent_entity_id"].as_i64() {
+                            let (value, delta) = s.property(i, j, op, value, &b[start..end]);
+                            let value = if name == "vehicleDamageInfoList" {
+                                delta.get("values").cloned().unwrap_or(value)
+                            } else {
+                                value
+                            };
+                            emit(id as i32, component, name, value);
+                        }
+                    }
+                }
+            }
+            pos = end;
+        }
+        // After loss of alignment, registry lifetimes can no longer be assumed.
+        // Known records before the gap remain usable, but discard cached handles.
+        if pos != b.len() {
+            s.live.clear();
+            s.members.clear();
+            s.entities.clear();
+            s.entity_members.clear();
+            s.values.clear();
+            return None;
+        }
+        (pos > 0).then_some(())
+    }
+}
+
+fn playback_member(component: &str, name: &str) -> bool {
+    (component == "OwnVehicle"
+        && matches!(
+            name,
+            "vehicleAmmoList"
+                | "vehicleGunReloadTime"
+                | "vehicleClipReloadTime"
+                | "destroyedDevicesIsRepairing"
+                | "vehicleDamageInfoList"
+                | "vehicleOptionalDeviceStatusList"
+                | "vehicleHealthInfo"
+                | "onObservedByEnemy"
+                | "battleEventsSummary"
+                | "onBattleEvents"
+        ))
+        || (name == "equipmentState" || name == "equipmentStatePublic")
+}
+
 pub fn enrich(data: &mut Value, schema: &Value) {
     let ctx = &data["protocol_context"];
     let owner = ctx["player_vehicle_id"].as_i64().unwrap_or_default();

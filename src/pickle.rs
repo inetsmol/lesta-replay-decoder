@@ -32,7 +32,15 @@ fn expand(nodes: &[Node], id: usize, depth: usize, budget: &mut usize) -> Option
         }
     })
 }
+pub(crate) fn decode_with_bytes(raw: &[u8]) -> Option<Value> {
+    decode_data(raw, true)
+}
+
 pub fn decode(raw: &[u8]) -> Option<Value> {
+    decode_data(raw, false)
+}
+
+fn decode_data(raw: &[u8], bytes: bool) -> Option<Value> {
     if raw.len() > 1 << 20 {
         return None;
     }
@@ -76,6 +84,13 @@ pub fn decode(raw: &[u8]) -> Option<Value> {
             b']' | b')' => Node::List(vec![]),
             b'K' => Node::Scalar(json!(read::<1>(&mut r)?[0])),
             b'M' => Node::Scalar(json!(u16::from_le_bytes(read(&mut r)?))),
+            b'G' => {
+                let value = f64::from_be_bytes(read(&mut r)?);
+                if !value.is_finite() {
+                    return None;
+                }
+                Node::Scalar(json!(value))
+            }
             b'J' => Node::Scalar(json!(i32::from_le_bytes(read(&mut r)?))),
             0x8a | 0x8b => {
                 let n = if op == 0x8a {
@@ -98,9 +113,16 @@ pub fn decode(raw: &[u8]) -> Option<Value> {
                 };
                 let p = r.position() as usize;
                 let end = p.checked_add(n)?;
-                let s = std::str::from_utf8(raw.get(p..end)?).ok()?;
+                let raw = raw.get(p..end)?;
                 r.set_position(end as u64);
-                Node::Scalar(json!(s))
+                let value = match std::str::from_utf8(raw) {
+                    Ok(text) => json!(text),
+                    Err(_) if bytes && matches!(op, b'U' | b'T') => {
+                        json!({"bytesHex":hex::encode(raw)})
+                    }
+                    Err(_) => return None,
+                };
+                Node::Scalar(value)
             }
             b'q' | b'r' | b'h' | b'j' => {
                 let i = if matches!(op, b'q' | b'h') {
