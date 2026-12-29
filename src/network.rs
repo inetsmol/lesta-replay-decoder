@@ -470,6 +470,7 @@ fn playback_member(component: &str, name: &str) -> bool {
         && matches!(
             name,
             "vehicleAmmoList"
+                | "vehicleSettings"
                 | "vehicleGunReloadTime"
                 | "vehicleClipReloadTime"
                 | "destroyedDevicesIsRepairing"
