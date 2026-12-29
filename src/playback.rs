@@ -34,6 +34,8 @@ pub struct Metadata {
     pub end: f32,
     pub events: Vec<Event>,
     pub camera: CameraMetadata,
+    #[serde(rename = "vehicleModules")]
+    pub vehicle_modules: BTreeMap<i32, CameraModules>,
     pub packets: events::PacketStats,
     #[serde(rename = "eventSchema")]
     pub event_schema: Option<&'static str>,
@@ -48,7 +50,7 @@ pub struct CameraMetadata {
     pub modules: Option<CameraModules>,
 }
 
-#[derive(Serialize)]
+#[derive(Clone, Copy, Serialize)]
 pub struct CameraModules {
     pub chassis: u32,
     pub turret: u32,
@@ -65,31 +67,19 @@ fn schema_files(header: &Header) -> Option<(&'static str, [&'static str; 3])> {
     SCHEMAS.iter().find(|(v, _)| *v == version).copied()
 }
 
-fn modules_from_create(payload: &[u8], props: &Value) -> Option<(CameraModules, Option<u16>)> {
-    let body = payload.get(46..)?;
-    if read_u32(payload, 42).ok()? as usize != body.len() {
-        return None;
-    }
-    let decoded = crate::state::decode(body, props, false).ok()?;
-    let fields = &decoded["fields"];
+fn modules_from_state(fields: &Value) -> Option<CameraModules> {
     let d = &fields["publicInfo"]["vehicle_descriptor"];
-    let modules = CameraModules {
+    Some(CameraModules {
         chassis: d["chassis_id"].as_u64()?.try_into().ok()?,
         turret: d["turret_id"].as_u64()?.try_into().ok()?,
         gun: d["gun_id"].as_u64()?.try_into().ok()?,
-    };
-    Some((
-        modules,
-        fields["gunAnglesPacked"]
-            .as_u64()
-            .and_then(|v| v.try_into().ok()),
-    ))
+    })
 }
 
-fn gun_update(payload: &[u8], owner: Option<i32>, property: Option<i32>) -> Option<Change> {
-    let vehicle = owner?;
+fn gun_update(payload: &[u8], vehicles: &HashSet<i32>, property: Option<i32>) -> Option<Change> {
+    let vehicle = read_i32(payload, 0).ok()?;
     if payload.len() != 14
-        || read_i32(payload, 0).ok()? != vehicle
+        || !vehicles.contains(&vehicle)
         || read_i32(payload, 4).ok()? != property?
         || read_u32(payload, 8).ok()? != 2
     {
@@ -242,7 +232,6 @@ pub fn decode(data: &[u8], limits: &DecodeLimits) -> Result<Playback, DecodeErro
                 .flatten()
         })
     });
-    let mut creates = BTreeMap::new();
     context.vehicle_ids.extend(header.vehicles.keys().copied());
     let mut result = Playback {
         meta: Metadata {
@@ -255,6 +244,7 @@ pub fn decode(data: &[u8], limits: &DecodeLimits) -> Result<Playback, DecodeErro
             end: f32::NEG_INFINITY,
             events: Vec::new(),
             camera: CameraMetadata::default(),
+            vehicle_modules: BTreeMap::new(),
         },
         keys: Vec::new(),
         poses: Vec::new(),
@@ -280,12 +270,6 @@ pub fn decode(data: &[u8], limits: &DecodeLimits) -> Result<Playback, DecodeErro
         match p.packet_type {
             0x05 => {
                 register_vehicle(&p, &mut context)?;
-                if p.payload.len() >= 46 && read_u16(p.payload, 4)? == 6 {
-                    let id = read_i32(p.payload, 0)?;
-                    if result.meta.header.vehicles.contains_key(&id) {
-                        creates.entry(id).or_insert((p.index, p.clock, p.payload));
-                    }
-                }
             }
             0x0a => {
                 if let (Some(id), Some([x, y, z]), Some([yaw, pitch, roll])) =
@@ -330,7 +314,7 @@ pub fn decode(data: &[u8], limits: &DecodeLimits) -> Result<Playback, DecodeErro
                 }),
             },
             0x07 => {
-                if let Some(kind) = gun_update(p.payload, result.meta.camera.owner, gun_property) {
+                if let Some(kind) = gun_update(p.payload, &context.vehicle_ids, gun_property) {
                     result.meta.events.push(Event {
                         index: p.index,
                         time: p.clock,
@@ -417,42 +401,12 @@ pub fn decode(data: &[u8], limits: &DecodeLimits) -> Result<Playback, DecodeErro
         .filter(|target| target.time == 0.)
         .and_then(|target| target.vehicle)
         .filter(|id| context.vehicle_ids.contains(id));
-    if let Some(owner) = result.meta.camera.owner {
-        if let Some(&(index, time, payload)) = creates.get(&owner) {
-            if let Some((modules, initial)) = modules_from_create(payload, props) {
-                result.meta.camera.modules = Some(modules);
-                if let Some(packed) = initial {
-                    if result.meta.events.len()
-                        + result.poses.len()
-                        + result.camera_samples.len()
-                        + result.meta.camera.targets.len()
-                        + result.meta.camera.gaps.len()
-                        >= limits.max_events
-                    {
-                        return Err(DecodeError::EventLimitExceeded {
-                            limit: limits.max_events,
-                        });
-                    }
-                    let at = result.meta.events.partition_point(|e| e.index < index);
-                    result.meta.events.insert(
-                        at,
-                        Event {
-                            index,
-                            time,
-                            kind: Change::Gun {
-                                vehicle: owner,
-                                packed,
-                            },
-                        },
-                    );
-                }
-            }
-        }
-    }
-    result.meta.events.retain(|event| match &event.kind {
-        Change::Gun { vehicle, .. } => result.meta.camera.owner == Some(*vehicle),
-        _ => true,
-    });
+    result.meta.vehicle_modules = world.vehicle_modules;
+    result.meta.camera.modules = result
+        .meta
+        .camera
+        .owner
+        .and_then(|id| result.meta.vehicle_modules.get(&id).copied());
     Ok(result)
 }
 
@@ -529,21 +483,21 @@ impl Playback {
 #[cfg(test)]
 mod tests {
     #[test]
-    fn gun_angle_requires_exact_packet_and_owner() {
+    fn gun_angle_requires_exact_packet_and_registered_vehicle() {
         let mut b = [1, 0, 0, 0, 14, 0, 0, 0, 2, 0, 0, 0, 45, 128];
+        let vehicles = HashSet::from([1, 3]);
         assert!(matches!(
-            gun_update(&b, Some(1), Some(14)),
+            gun_update(&b, &vehicles, Some(14)),
             Some(Change::Gun {
                 vehicle: 1,
                 packed: 32813
             })
         ));
-        assert!(gun_update(&b, Some(2), Some(14)).is_none());
-        assert!(gun_update(&b, None, Some(14)).is_none());
-        assert!(gun_update(&b, Some(1), None).is_none());
-        assert!(gun_update(&b[..13], Some(1), Some(14)).is_none());
+        assert!(gun_update(&b, &HashSet::new(), Some(14)).is_none());
+        assert!(gun_update(&b, &vehicles, None).is_none());
+        assert!(gun_update(&b[..13], &vehicles, Some(14)).is_none());
         b[8] = 3;
-        assert!(gun_update(&b, Some(1), Some(14)).is_none());
+        assert!(gun_update(&b, &vehicles, Some(14)).is_none());
     }
 
     use super::*;

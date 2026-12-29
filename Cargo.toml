@@ -1,6 +1,6 @@
 [package]
 name = "lesta-replay-decoder"
-version = "0.5.0"
+version = "0.6.0"
 edition = "2021"
 description = "Binary .mtreplay decoder for Lesta replay validation"
 license = "MIT"

@@ -59,11 +59,12 @@ cargo build --manifest-path wasm/Cargo.toml --release --locked --target wasm32-u
 5. События хранят исходные index и time. В JS применяйте Math.fround(time) для сравнения с f32 в массивах. mode содержит строку режима,
    zoom — кратность строго распознанного applyZoom, health — vehicle, old,
    new, source и reason из метода изменения HP. Пропуски не заполняются.
-   С 0.4.2 при известной схеме свойств добавляется gun с полями vehicle
-   и packed (UINT16 gunAnglesPacked владельца). Начальное значение получено
-   из 0x05, изменения из 0x07. camera.modules содержит числовые chassis,
-   turret и gun из compact descriptor владельца либо null при отсутствии
-   подтверждённого набора. Привязка к геометрии и пределам остаётся в viewer.
+   При известной схеме свойств событие gun содержит vehicle и packed
+   (UINT16 gunAnglesPacked). С версии 0.6.0 оно доступно для наблюдаемой
+   техники из снимков 0x05 и обновлений 0x07. vehicleModules содержит
+   первый подтверждённый набор chassis, turret и gun для каждой распознанной
+   машины. Для владельца этот набор также доступен в camera.modules.
+   Геометрия и пределы наведения выбираются в viewer.
    Метаданные camera отдельно содержат owner (начальная машина из 0x22 при
    времени 0, если её ID подтверждён), targets (index, time, vehicle, null
    при сбросе) и gaps (index, time, issue: size, values или target).

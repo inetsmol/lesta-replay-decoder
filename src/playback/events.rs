@@ -30,6 +30,7 @@ struct Area {
 }
 
 pub(super) struct World<'a> {
+    pub(super) vehicle_modules: BTreeMap<i32, CameraModules>,
     methods: [&'a Value; 2],
     vehicle_properties: &'a Value,
     avatar: Option<i32>,
@@ -51,6 +52,7 @@ impl<'a> World<'a> {
         area_supported: bool,
     ) -> Self {
         Self {
+            vehicle_modules: BTreeMap::new(),
             methods: [
                 &methods["entity_types"]["2"]["methods"],
                 &methods["entity_types"]["6"]["methods"],
@@ -121,6 +123,21 @@ impl<'a> World<'a> {
                                 None,
                                 json!({"visible":true,"hp":hp}),
                             ));
+                        }
+                        if let Some(state) = decoded.filter(|_| vehicles.contains(&id)) {
+                            let fields = &state["fields"];
+                            if let Some(modules) = modules_from_state(fields) {
+                                self.vehicle_modules.entry(id).or_insert(modules);
+                            }
+                            if let Some(packed) = fields["gunAnglesPacked"]
+                                .as_u64()
+                                .and_then(|v| u16::try_from(v).ok())
+                            {
+                                out.push(Change::Gun {
+                                    vehicle: id,
+                                    packed,
+                                });
+                            }
                         }
                     }
                     7 if self.area_supported => self.create_area(id, b, body, out)?,
