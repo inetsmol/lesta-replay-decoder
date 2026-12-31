@@ -33,6 +33,8 @@ pub(super) struct World<'a> {
     pub(super) vehicle_modules: BTreeMap<i32, CameraModules>,
     methods: [&'a Value; 2],
     vehicle_properties: &'a Value,
+    arena: crate::binary::analysis::ArenaVehicles,
+    pub(super) minimap: Vec<(i32, i16, i16)>,
     avatar: Option<i32>,
     visible: HashSet<i32>,
     tracers: HashMap<i32, i32>,
@@ -58,6 +60,8 @@ impl<'a> World<'a> {
                 &methods["entity_types"]["6"]["methods"],
             ],
             vehicle_properties,
+            arena: Default::default(),
+            minimap: Vec::new(),
             avatar: None,
             visible: HashSet::new(),
             tracers: HashMap::new(),
@@ -204,7 +208,16 @@ impl<'a> World<'a> {
         out: &mut Vec<Change>,
     ) -> Option<()> {
         let name = def["name"].as_str()?;
+        if name == "updatePositions" {
+            let (points, _) = crate::binary::analysis::decode_minimap_positions(args, &self.arena.ids)?;
+            self.minimap = points;
+            return Some(());
+        }
         if name == "updateArena" {
+            if let Some(&kind @ (1 | 2)) = args.first() {
+                self.arena.apply(kind, crate::binary::analysis::decode_arena_vehicles(args)?);
+                return Some(());
+            }
             let event = arena(args)?;
             if let Change::Battle {
                 kind: "vehicle_destroyed",

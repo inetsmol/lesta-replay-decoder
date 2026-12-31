@@ -137,3 +137,12 @@ Avatar, DestructiblesCache и messenger_common_chat2) и открытые спр
 [BigWorld replay packets](https://github.com/Monstrofil/replays_unpack),
 [World of Tanks event types](https://docs.rs/wot_replay_parser/latest/wot_replay_parser/events/index.html).
 Индексы из сторонних версий для Lesta не заимствованы.
+
+
+For a permitted binary section and compact first-block JSON, call
+`prepare(headerLength + sectionLength)`, copy the UTF-8 JSON followed by the
+section, then call `playback_section(headerLength)`. The full-container
+`playback()` adapter uses the same packet decoder and limits.
+`minimap_count()` indexes parallel `minimap_ids()` (i32) and
+`minimap_points()` (f32 clock, X, Z) views. The clock includes the observed
+one-second minimap delay correction. Copy views before mutating the instance.

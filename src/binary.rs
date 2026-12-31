@@ -8,7 +8,7 @@ use serde_json::{json, Map, Value};
 use std::collections::{BTreeMap, BTreeSet};
 use std::ops::Range;
 #[path = "analysis.rs"]
-mod analysis;
+pub(crate) mod analysis;
 /// Avatar state packet: Avatar entity id at offset 0, `playerVehicleID` at offset 10.
 const PACKET_AVATAR_STATE: u32 = 0x01;
 const AVATAR_STATE_PLAYER_VEHICLE_OFFSET: usize = 10;

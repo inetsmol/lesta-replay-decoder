@@ -515,12 +515,12 @@ fn same_id(value: Option<i32>, expected: Option<i32>) -> bool {
 /// полученных до сих пор `VEHICLE_ADDED`. Индекс в `updatePositions` — номер
 /// машины в этом списке на момент пакета.
 #[derive(Debug, Default)]
-struct ArenaVehicles {
-    ids: Vec<i32>,
+pub(crate) struct ArenaVehicles {
+    pub(crate) ids: Vec<i32>,
 }
 
 impl ArenaVehicles {
-    fn apply(&mut self, update_type: u8, vehicle_ids: Vec<i32>) {
+    pub(crate) fn apply(&mut self, update_type: u8, vehicle_ids: Vec<i32>) {
         if update_type == ARENA_UPDATE_VEHICLE_LIST {
             self.ids.clear();
         }
@@ -663,7 +663,7 @@ fn decode_arena_period(args: &[u8]) -> Option<u8> {
 /// `VEHICLE_LIST` — pickle списка кортежей с описанием машин, `VEHICLE_ADDED`
 /// — pickle одного такого кортежа; ID машины — первый элемент кортежа.
 /// Остальные поля не нужны и не интерпретируются.
-fn decode_arena_vehicles(args: &[u8]) -> Option<Vec<i32>> {
+pub(crate) fn decode_arena_vehicles(args: &[u8]) -> Option<Vec<i32>> {
     let (update_type, pickle) = arena_update_pickle(args, MAX_ARENA_VEHICLES_BYTES)?;
     let value = load_pickle(&pickle)?;
     match (update_type, value) {
@@ -678,7 +678,7 @@ fn decode_arena_vehicles(args: &[u8]) -> Option<Vec<i32>> {
 /// Разобрать `Avatar.updatePositions(indices: ARRAY<UINT8>, positions: ARRAY<INT16>)`:
 /// на каждый индекс — пара `x, z` в метрах. Возвращает `(vehicle_id, x, z)`
 /// машин, найденных в списке арены, и число индексов вне списка.
-fn decode_minimap_positions(
+pub(crate) fn decode_minimap_positions(
     args: &[u8],
     arena_ids: &[i32],
 ) -> Option<(Vec<(i32, i16, i16)>, usize)> {

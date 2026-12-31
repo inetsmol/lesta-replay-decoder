@@ -158,6 +158,8 @@ pub struct Playback {
     pub keys: Vec<[i32; 2]>,
     /// Clock, XYZ and hull yaw/pitch/roll.
     pub poses: Vec<[f32; 7]>,
+    pub minimap_ids: Vec<i32>,
+    pub minimap_points: Vec<[f32; 3]>,
     /// Original packet index, one per camera sample.
     #[serde(rename = "cameraIndices")]
     pub camera_indices: Vec<u32>,
@@ -177,11 +179,22 @@ pub fn decode(data: &[u8], limits: &DecodeLimits) -> Result<Playback, DecodeErro
     if blocks.first.len() > 8 * MIB || blocks.second.is_some_and(|b| b.len() > 8 * MIB) {
         return Err(DecodeError::InvalidPlayback("JSON > 8 MiB"));
     }
-    let header: Header = serde_json::from_slice(blocks.first)?;
     if let Some(second) = blocks.second {
         serde_json::from_slice::<serde::de::IgnoredAny>(second)?;
     }
-    let block = parse_binary_block_with_limits(&data[blocks.binary_offset..], limits)?;
+    decode_section(blocks.first, &data[blocks.binary_offset..], limits)
+}
+
+pub fn decode_section(header_json: &[u8], section: &[u8], limits: &DecodeLimits) -> Result<Playback, DecodeError> {
+    let actual = header_json.len().saturating_add(section.len());
+    if actual > limits.max_input_bytes {
+        return Err(DecodeError::InputSizeLimitExceeded { actual, limit: limits.max_input_bytes });
+    }
+    if header_json.len() > 8 * MIB {
+        return Err(DecodeError::InvalidPlayback("JSON > 8 MiB"));
+    }
+    let header: Header = serde_json::from_slice(header_json)?;
+    let block = parse_binary_block_with_limits(section, limits)?;
     let buffer = decrypt_and_decompress_with_limits(&block, limits)?;
     drop(block);
     let mut context = DecodeContext::default();
@@ -246,6 +259,8 @@ pub fn decode(data: &[u8], limits: &DecodeLimits) -> Result<Playback, DecodeErro
             camera: CameraMetadata::default(),
             vehicle_modules: BTreeMap::new(),
         },
+        minimap_ids: Vec::new(),
+        minimap_points: Vec::new(),
         keys: Vec::new(),
         poses: Vec::new(),
         camera_indices: Vec::new(),
@@ -340,6 +355,10 @@ pub fn decode(data: &[u8], limits: &DecodeLimits) -> Result<Playback, DecodeErro
                 &mut effects,
             )
             .is_some();
+        for (id, x, z) in world.minimap.drain(..) {
+            result.minimap_ids.push(id);
+            result.minimap_points.push([p.clock - 1.0, f32::from(x), f32::from(z)]);
+        }
         if let Some(stream) = stream
             .as_mut()
             .filter(|_| matches!(p.packet_type, 0x32 | 0x37))
@@ -378,7 +397,7 @@ pub fn decode(data: &[u8], limits: &DecodeLimits) -> Result<Playback, DecodeErro
                 packets.unsupported_other += 1;
             }
         }
-        if result.poses.len()
+        if result.poses.len() + result.minimap_ids.len()
             + result.meta.events.len()
             + result.camera_samples.len()
             + result.meta.camera.targets.len()
@@ -390,7 +409,7 @@ pub fn decode(data: &[u8], limits: &DecodeLimits) -> Result<Playback, DecodeErro
             });
         }
     }
-    if result.poses.is_empty() {
+    if result.poses.is_empty() && result.minimap_ids.is_empty() {
         return Err(DecodeError::InvalidPlayback("нет полных поз техники"));
     }
     result.meta.camera.owner = result
@@ -467,6 +486,8 @@ impl Playback {
     pub fn metadata_json(&self, limits: &DecodeLimits) -> Result<Vec<u8>, DecodeError> {
         let bytes = std::mem::size_of_val(self.keys.as_slice())
             + std::mem::size_of_val(self.poses.as_slice())
+            + std::mem::size_of_val(self.minimap_ids.as_slice())
+            + std::mem::size_of_val(self.minimap_points.as_slice())
             + std::mem::size_of_val(self.camera_indices.as_slice())
             + std::mem::size_of_val(self.camera_samples.as_slice());
         to_json_limited(&self.meta, limits.max_output_bytes.saturating_sub(bytes)).map_err(|e| {
@@ -482,6 +503,13 @@ impl Playback {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn section_checks_input_limits_before_parsing() {
+        let limits = super::DecodeLimits { max_input_bytes: 3, ..Default::default() };
+        assert!(matches!(super::decode_section(b"{}", &[1, 2], &limits),
+            Err(super::DecodeError::InputSizeLimitExceeded { actual: 4, limit: 3 })));
+    }
+
     #[test]
     fn gun_angle_requires_exact_packet_and_registered_vehicle() {
         let mut b = [1, 0, 0, 0, 14, 0, 0, 0, 2, 0, 0, 0, 45, 128];
