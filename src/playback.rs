@@ -46,6 +46,7 @@ pub struct Metadata {
 pub struct CameraMetadata {
     pub owner: Option<i32>,
     pub targets: Vec<CameraTarget>,
+    pub markers: Vec<GunMarker>,
     pub gaps: Vec<CameraGap>,
     pub modules: Option<CameraModules>,
 }
@@ -89,6 +90,32 @@ fn gun_update(payload: &[u8], vehicles: &HashSet<i32>, property: Option<i32>) ->
         vehicle,
         packed: read_u16(payload, 12).ok()?,
     })
+}
+
+#[derive(Serialize)]
+pub struct GunMarker {
+    pub index: usize,
+    pub time: f32,
+    pub point: [f32; 3],
+    pub diameter: f32,
+}
+
+// 0x1a stores a separate camera aim point at 0..12. The gun marker is at 20..32.
+fn gun_marker(index: usize, time: f32, payload: &[u8]) -> Option<GunMarker> {
+    if payload.len() != 60 {
+        return None;
+    }
+    let float = |i: usize| f32::from_le_bytes(payload[i..i + 4].try_into().unwrap());
+    let diameter = float(12);
+    let point = [float(20), float(24), float(28)];
+    (diameter.is_finite() && diameter > 0. && point.iter().all(|v| v.is_finite())).then_some(
+        GunMarker {
+            index,
+            time,
+            point,
+            diameter,
+        },
+    )
 }
 
 #[derive(Serialize)]
@@ -281,7 +308,9 @@ pub fn decode_section(header_json: &[u8], section: &[u8], limits: &DecodeLimits)
         result.meta.packets.total += 1;
         let event_count = result.meta.events.len();
         let pose_count = result.poses.len();
-        let camera_count = result.camera_samples.len() + result.meta.camera.targets.len();
+        let camera_count = result.camera_samples.len()
+            + result.meta.camera.targets.len()
+            + result.meta.camera.markers.len();
         match p.packet_type {
             0x05 => {
                 register_vehicle(&p, &mut context)?;
@@ -298,6 +327,11 @@ pub fn decode_section(header_json: &[u8], section: &[u8], limits: &DecodeLimits)
                         result.keys.push([p.index as i32, id]);
                         result.poses.push(pose);
                     }
+                }
+            }
+            0x1a => {
+                if let Some(marker) = gun_marker(p.index, p.clock, p.payload) {
+                    result.meta.camera.markers.push(marker);
                 }
             }
             0x26 => match camera_sample(p.clock, p.payload) {
@@ -386,7 +420,10 @@ pub fn decode_section(header_json: &[u8], section: &[u8], limits: &DecodeLimits)
         if recognized
             || event_count != result.meta.events.len()
             || pose_count != result.poses.len()
-            || camera_count != result.camera_samples.len() + result.meta.camera.targets.len()
+            || camera_count
+                != result.camera_samples.len()
+                    + result.meta.camera.targets.len()
+                    + result.meta.camera.markers.len()
         {
             result.meta.packets.decoded += 1;
         } else {
@@ -397,10 +434,12 @@ pub fn decode_section(header_json: &[u8], section: &[u8], limits: &DecodeLimits)
                 packets.unsupported_other += 1;
             }
         }
-        if result.poses.len() + result.minimap_ids.len()
+        if result.poses.len()
+            + result.minimap_ids.len()
             + result.meta.events.len()
             + result.camera_samples.len()
             + result.meta.camera.targets.len()
+            + result.meta.camera.markers.len()
             + result.meta.camera.gaps.len()
             > limits.max_events
         {
@@ -529,6 +568,20 @@ mod tests {
     }
 
     use super::*;
+
+    #[test]
+    fn gun_marker_uses_barrel_point_and_rejects_missing_or_invalid_data() {
+        let mut payload = [0; 60];
+        assert!(gun_marker(4, 1., &payload).is_none());
+        payload[12..16].copy_from_slice(&0.75_f32.to_le_bytes());
+        payload[20..24].copy_from_slice(&10_f32.to_le_bytes());
+        let marker = gun_marker(4, 1., &payload).unwrap();
+        assert_eq!(marker.point, [10., 0., 0.]);
+        assert_eq!(marker.diameter, 0.75);
+        assert!(gun_marker(4, 1., &payload[..59]).is_none());
+        payload[24..28].copy_from_slice(&f32::NAN.to_le_bytes());
+        assert!(gun_marker(4, 1., &payload).is_none());
+    }
 
     #[test]
     fn camera_sample_preserves_floats_and_rejects_invalid_packets() {

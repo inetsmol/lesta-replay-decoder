@@ -68,6 +68,11 @@ cargo build --manifest-path wasm/Cargo.toml --release --locked --target wasm32-u
    Метаданные camera отдельно содержат owner (начальная машина из 0x22 при
    времени 0, если её ID подтверждён), targets (index, time, vehicle, null
    при сбросе) и gaps (index, time, issue: size, values или target).
+   С версии 0.7.0 массив `camera.markers` хранит index, time, мировую точку
+   `point` (XYZ) и диаметр круга сведения `diameter` в метрах. Из 60-байтного
+   пакета 0x1A берутся три f32 со смещения 20 и один f32 со смещения 12.
+   Неконечные значения и неположительные диаметры пропускаются. Маркер
+   относится к прицелу автора и после гибели может оставаться устаревшим.
    Отсчёты идут в порядке пакетов с исходной точностью f32. Сохраняются
    одинаковые отметки и исходные знаки кватернионов. У 0x26 проверяются длина
    40 байт, конечность значений, норма кватерниона и диапазон FOV (0, π).
@@ -114,6 +119,7 @@ cargo build --manifest-path wasm/Cargo.toml --release --locked --target wasm32-u
 | `equipment_used`, `equipment_projectile` | Avatar.updateArena типа 12 и Avatar.onCombatEquipmentShotLaunched. Машина и ID снаряжения либо ID и координата снаряда снаряжения. |
 | `base_points`, `base_captured` | Avatar.updateArena 8/9. Команда, база, очки, время и число захватчиков, остановка или завершение захвата. Уменьшение очков видно в последовательности обновлений, причина и защитник могут быть неизвестны. |
 | `visibility_feedback`, `damage_feedback`, `base_feedback` | OwnVehicle.onBattleEvents / Avatar.onBattleEvents. Уведомления о разведке, уроне игрока и по игроку, очках захвата, сбитых и заблокированных очках. Поля HP и очков арены по этим уведомлениям повторно не изменяются. |
+| `efficiency_feedback`, `efficiency_summary` | Приращения личных счётчиков за помощь, блокирование урона, помощь оглушением и урон по разрушаемым объектам, а также абсолютные итоги из `battleEventsSummary`. Нанесённый по машинам урон берётся из `damage_feedback` с `received: false`. |
 | `score`, `teams_health` | Avatar.updateArena 4/5 (полный/частичный список кортежей ID, фраги, союзные фраги); Avatar.updateTeamsHealthPercentage (массив процентов в порядке клиента). |
 | `period`, `round_result` | Avatar.updateArena 3 (фаза, конец по серверным часам, длительность) и Avatar.onRoundFinished (победитель, причина). Время пакета относится к шкале реплея. |
 | `chat`, `tactical` | 0x23 (UTF-8 отображаемого чата и флаг автора записи); 0x31 `bw_chat2.onActionReceived` (код команды, ID, аргументы, координаты команд со строго подтверждённым форматом). |

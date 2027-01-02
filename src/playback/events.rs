@@ -209,13 +209,15 @@ impl<'a> World<'a> {
     ) -> Option<()> {
         let name = def["name"].as_str()?;
         if name == "updatePositions" {
-            let (points, _) = crate::binary::analysis::decode_minimap_positions(args, &self.arena.ids)?;
+            let (points, _) =
+                crate::binary::analysis::decode_minimap_positions(args, &self.arena.ids)?;
             self.minimap = points;
             return Some(());
         }
         if name == "updateArena" {
             if let Some(&kind @ (1 | 2)) = args.first() {
-                self.arena.apply(kind, crate::binary::analysis::decode_arena_vehicles(args)?);
+                self.arena
+                    .apply(kind, crate::binary::analysis::decode_arena_vehicles(args)?);
                 return Some(());
             }
             let event = arena(args)?;
@@ -251,6 +253,7 @@ impl<'a> World<'a> {
                 | "onRoundFinished"
                 | "onCombatEquipmentShotLaunched"
                 | "onBattleEvents"
+                | "battleEventsSummary"
         ) {
             return None;
         }
@@ -271,6 +274,10 @@ impl<'a> World<'a> {
         let int = |i: usize| i32::try_from(a.get(i)?.as_i64()?).ok();
         if name == "onBattleEvents" {
             self.battle_feedback(owner, &a[0], false, out);
+            return Some(());
+        }
+        if name == "battleEventsSummary" {
+            battle_summary(owner, &a[0], out);
             return Some(());
         }
         let event = match name {
@@ -517,6 +524,8 @@ impl World<'_> {
     ) {
         if name == "onBattleEvents" {
             self.battle_feedback(Some(vehicle), &value[0], true, out);
+        } else if name == "battleEventsSummary" {
+            battle_summary(Some(vehicle), &value, out);
         } else if name == "vehicleDamageInfoList" {
             for item in value.as_array().into_iter().flatten() {
                 let (Some(index), Some(extra)) =
@@ -620,7 +629,32 @@ impl World<'_> {
                             "damage":info.damage,"reason":info.attack_reason,"secondaryReason":info.secondary_attack_reason,
                             "burst":info.is_burst,"gold":info.shell_is_gold,
                             "shell":(info.shell_type_id != 127).then_some(info.shell_type_id),
-                            "roleAction":info.is_role_action,"count":count,
+                            "roleAction":info.is_role_action,"count":count,"received":received,
+                        }),
+                    )
+                }
+                BATTLE_EVENT_TYPE_RADIO_ASSIST
+                | BATTLE_EVENT_TYPE_TRACK_ASSIST
+                | BATTLE_EVENT_TYPE_TANKING
+                | BATTLE_EVENT_TYPE_STUN_ASSIST
+                | 14 => {
+                    let counter = match kind as u8 {
+                        BATTLE_EVENT_TYPE_TANKING => "blocked",
+                        BATTLE_EVENT_TYPE_STUN_ASSIST => "stun",
+                        14 => "damage",
+                        _ => "assist",
+                    };
+                    let amount = if kind == 14 {
+                        details
+                    } else {
+                        unpack_damage_details(details).damage as u64
+                    };
+                    battle(
+                        "efficiency_feedback",
+                        recipient,
+                        owner,
+                        json!({
+                            "counter":counter,"amount":amount,"event":battle_event_type_name(kind as u8),
                         }),
                     )
                 }
@@ -631,6 +665,25 @@ impl World<'_> {
             }
             out.push(event);
         }
+    }
+}
+
+fn battle_summary(owner: Option<i32>, value: &Value, out: &mut Vec<Change>) {
+    if let (Some(damage), Some(track), Some(radio), Some(blocked), Some(stun)) = (
+        value["damage"].as_u64(),
+        value["trackAssist"].as_u64(),
+        value["radioAssist"].as_u64(),
+        value["tankings"].as_u64(),
+        value["stunAssist"].as_u64(),
+    ) {
+        out.push(battle(
+            "efficiency_summary",
+            owner,
+            None,
+            json!({
+                "damage":damage,"assist":track + radio,"blocked":blocked,"stun":stun,
+            }),
+        ));
     }
 }
 
